@@ -55,7 +55,24 @@ try {
       ) : (
         <div class="collections-grid">
           {collections.map((collection, index) => (
-            <a class="collection-card" href="/products" data-reveal>
+            <a
+              class:list={[
+                "collection-card",
+                /charizard|eld|fire/i.test(
+                  `${collection.handle} ${collection.title}`,
+                )
+                  ? "collection-card--fire"
+                  : /mewtwo|psyk|psychic/i.test(
+                        `${collection.handle} ${collection.title}`,
+                      )
+                    ? "collection-card--psychic"
+                    : index % 2 === 0
+                      ? "collection-card--fire"
+                      : "collection-card--psychic",
+              ]}
+              href="/products"
+              data-reveal
+            >
               <div class="collection-card__visual">
                 <span class="collection-card__index">
                   {String(index + 1).padStart(2, "0")}
@@ -115,9 +132,6 @@ try {
 
   .collection-card:nth-child(even) .collection-card__visual {
     order: 2;
-    background:
-      radial-gradient(circle, rgba(151, 78, 211, 0.32), transparent 42%),
-      #171019;
   }
 
   .collection-card__visual {
@@ -129,32 +143,51 @@ try {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     place-items: center;
-    background:
-      radial-gradient(circle, rgba(208, 83, 21, 0.32), transparent 42%),
-      #1b110d;
+    background: var(--collection-bg);
+    isolation: isolate;
   }
 
-  .collection-card__visual::after {
+  .collection-card__visual::before {
     content: "";
     position: absolute;
-    width: 54%;
+    z-index: -1;
+    width: 75%;
     aspect-ratio: 1;
-    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 50%;
-    box-shadow: 0 0 0 4rem rgba(255, 255, 255, 0.015);
+    background: var(--collection-glow);
+  }
+
+  .collection-card--fire {
+    --collection-bg: var(--pokemon-fire-bg);
+    --collection-glow: var(--pokemon-fire-glow);
+  }
+
+  .collection-card--psychic {
+    --collection-bg: var(--pokemon-psychic-bg);
+    --collection-glow: var(--pokemon-psychic-glow);
   }
 
   .collection-card__visual img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
     z-index: 1;
     width: min(72%, 25rem);
     height: min(76%, 27rem);
     object-fit: contain;
+    object-position: center;
     filter: drop-shadow(0 32px 35px rgba(0, 0, 0, 0.45));
+    transform: translate(-50%, -50%);
     transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
+  .collection-card--fire .collection-card__visual img {
+    width: min(108%, 39rem);
+    height: 84%;
+  }
+
   .collection-card:hover img {
-    transform: scale(1.045) translateY(-8px);
+    transform: translate(-50%, calc(-50% - 8px)) scale(1.045);
   }
 
   .collection-card__index {
@@ -242,6 +275,19 @@ try {
 
     .collection-card__visual {
       height: clamp(21rem, 98vw, 26rem);
+    }
+
+    .collection-card__visual img,
+    .collection-card:hover .collection-card__visual img {
+      width: 70%;
+      height: 70%;
+      transform: translate(-50%, -50%);
+    }
+
+    .collection-card--fire .collection-card__visual img,
+    .collection-card--fire:hover .collection-card__visual img {
+      width: 104%;
+      height: 80%;
     }
 
     .collection-card h2 {

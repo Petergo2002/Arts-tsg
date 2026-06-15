@@ -9,6 +9,18 @@
   --color-primary: #d4f042;
   --color-primary-dark: #b8d52d;
   --color-border: rgba(255, 255, 255, 0.11);
+  --pokemon-fire-bg: #24120b;
+  --pokemon-fire-glow: radial-gradient(
+    circle,
+    rgba(236, 103, 28, 0.56),
+    transparent 68%
+  );
+  --pokemon-psychic-bg: #190e22;
+  --pokemon-psychic-glow: radial-gradient(
+    circle,
+    rgba(159, 92, 216, 0.55),
+    transparent 68%
+  );
   --page-width: 1380px;
   --page-padding: clamp(1.25rem, 4vw, 4rem);
   --radius-sm: 12px;
@@ -659,6 +671,7 @@ img {
       max(7.5rem, calc(env(safe-area-inset-top) + 6.5rem))
       var(--page-padding)
       max(2rem, env(safe-area-inset-bottom));
+    overflow-x: hidden;
     overflow-y: auto;
     flex-direction: column;
     border: 0;
@@ -761,6 +774,10 @@ img {
 
   .nav-links.is-open > a:nth-of-type(4) {
     transition-delay: 430ms;
+  }
+
+  .nav-links.is-open > a:nth-of-type(5) {
+    transition-delay: 480ms;
   }
 
   .nav-links > a:hover,

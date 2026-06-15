@@ -1,0 +1,1458 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Sälj dina Pokémonkort"
+  description="Skicka in dina Pokémonkort eller din samling till Arts Tcg för en trygg och personlig bedömning."
+>
+  <section class="sell-hero">
+    <div class="sell-hero__copy">
+      <p class="eyebrow">Sälj till Arts Tcg</p>
+      <h1>Låt nästa samlare ta vid.</h1>
+      <p class="sell-hero__lead">
+        Berätta vilka kort du vill sälja. Vi går igenom underlaget, återkommer
+        med nästa steg och gör överlämningen så enkel som möjligt.
+      </p>
+      <div class="sell-hero__actions">
+        <a class="button" href="#saljformular">Skicka in din samling <span>↓</span></a>
+        <a class="sell-hero__text-link" href="#sa-fungerar-det">
+          Så fungerar det <span>↘</span>
+        </a>
+      </div>
+      <div class="sell-hero__trust" aria-label="Fördelar">
+        <span>Ingen bindning</span>
+        <span>Personlig bedömning</span>
+        <span>Trygg överlämning</span>
+      </div>
+    </div>
+
+    <div class="sell-hero__visual" aria-hidden="true">
+      <span class="sell-hero__index">NYTT KAPITEL / 01</span>
+      <img
+        src="/pokemon/mewtwogreenscreen-upscaled/ezgif-frame-072.webp"
+        alt=""
+      />
+      <div class="sell-hero__visual-copy">
+        <p>Från pärm till nästa favorit</p>
+        <strong>Vi tar hand om hela vägen.</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="sell-process page-shell" id="sa-fungerar-det">
+    <div class="sell-process__header" data-reveal>
+      <div>
+        <p class="eyebrow">En enkel process</p>
+        <h2>Tre steg. Inga frågetecken.</h2>
+      </div>
+      <p>
+        Du behöver inte veta exakt värde, utgåva eller skick. Skicka det du
+        vet, så hjälper vi dig vidare.
+      </p>
+    </div>
+
+    <div class="sell-process__grid">
+      <article data-reveal>
+        <span>01</span>
+        <h3>Beskriv korten</h3>
+        <p>Skriv vilka Pokémon, set eller typer av kort som finns i samlingen.</p>
+      </article>
+      <article data-reveal style="--reveal-delay: 80ms">
+        <span>02</span>
+        <h3>Lägg till bilder</h3>
+        <p>Några tydliga bilder räcker för att ge oss ett bra första underlag.</p>
+      </article>
+      <article data-reveal style="--reveal-delay: 160ms">
+        <span>03</span>
+        <h3>Få nästa steg</h3>
+        <p>Vi återkommer personligen om bedömning, frakt eller överlämning.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sell-form-section" id="saljformular">
+    <div class="sell-form-section__inner page-shell">
+      <aside class="sell-form-intro" data-reveal>
+        <p class="eyebrow">Din förfrågan</p>
+        <h2>Vad vill du sälja?</h2>
+        <p>
+          Fyll i det du känner till. Det går bra att vara osäker på skick,
+          upplaga eller värde.
+        </p>
+
+        <div class="sell-form-note">
+          <span aria-hidden="true">◇</span>
+          <div>
+            <strong>Vi köper selektivt</strong>
+            <p>
+              En inskickad förfrågan är inte bindande och innebär inte ett
+              automatiskt köp.
+            </p>
+          </div>
+        </div>
+
+        <div class="sell-form-contact">
+          <span>Hellre e-post?</span>
+          <a href="mailto:hej@artstcg.se">hej@artstcg.se ↗</a>
+        </div>
+      </aside>
+
+      <div class="sell-form-panel" data-reveal style="--reveal-delay: 100ms">
+        <form class="sell-form" data-sell-form novalidate>
+          <input
+            class="sell-form__honeypot"
+            type="text"
+            name="company"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          />
+          <input type="hidden" name="startedAt" data-started-at />
+
+          <fieldset class="form-section">
+            <legend>
+              <span>01</span>
+              Om korten
+            </legend>
+
+            <div class="choice-grid choice-grid--three">
+              <label class="choice-card">
+                <input type="radio" name="saleType" value="single" required />
+                <span>
+                  <strong>Ett kort</strong>
+                  <small>En särskild favorit</small>
+                </span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="saleType" value="multiple" />
+                <span>
+                  <strong>Flera kort</strong>
+                  <small>Ett mindre urval</small>
+                </span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="saleType" value="collection" />
+                <span>
+                  <strong>En samling</strong>
+                  <small>Pärm, låda eller paket</small>
+                </span>
+              </label>
+            </div>
+
+            <label class="form-field">
+              <span>Vilka kort gäller det? <b>*</b></span>
+              <textarea
+                name="cards"
+                rows="5"
+                maxlength="3000"
+                placeholder="Exempel: Charizard Base Set, cirka 40 holografiska kort och en pärm från 1999–2004."
+                required
+              ></textarea>
+              <small>Pokémon, set, årtal eller annat du känner till.</small>
+            </label>
+
+            <div class="form-row">
+              <label class="form-field">
+                <span>Ungefärligt antal</span>
+                <span class="select-shell">
+                  <select name="cardCount">
+                    <option value="unknown">Jag vet inte ännu</option>
+                    <option value="1">1 kort</option>
+                    <option value="2-10">2–10 kort</option>
+                    <option value="11-50">11–50 kort</option>
+                    <option value="51-200">51–200 kort</option>
+                    <option value="200+">Fler än 200</option>
+                  </select>
+                </span>
+              </label>
+
+              <label class="form-field">
+                <span>Ungefärligt skick</span>
+                <span class="select-shell">
+                  <select name="condition">
+                    <option value="unknown">Jag är osäker</option>
+                    <option value="excellent">Mycket fint skick</option>
+                    <option value="good">Bra, mindre slitage</option>
+                    <option value="played">Tydligt använt</option>
+                    <option value="mixed">Blandat skick</option>
+                  </select>
+                </span>
+              </label>
+            </div>
+
+            <label class="form-field">
+              <span>Prisbild eller övrig information</span>
+              <input
+                type="text"
+                name="expectation"
+                maxlength="300"
+                placeholder="Valfritt, exempelvis tidigare värdering eller önskat pris"
+              />
+            </label>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>
+              <span>02</span>
+              Bilder och överlämning
+            </legend>
+
+            <label class="upload-field" data-upload-field>
+              <input
+                type="file"
+                name="images"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                data-image-input
+              />
+              <span class="upload-field__icon" aria-hidden="true">＋</span>
+              <span>
+                <strong>Lägg till bilder</strong>
+                <small>Upp till 4 bilder. JPG, PNG eller WebP.</small>
+              </span>
+              <em>Välj filer</em>
+            </label>
+            <div class="upload-preview" data-upload-preview aria-live="polite"></div>
+
+            <div class="choice-grid choice-grid--two">
+              <label class="choice-card">
+                <input
+                  type="radio"
+                  name="handoff"
+                  value="shipping"
+                  checked
+                />
+                <span>
+                  <strong>Jag kan skicka</strong>
+                  <small>Vi återkommer med instruktioner</small>
+                </span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="handoff" value="meeting" />
+                <span>
+                  <strong>Jag vill lämna över</strong>
+                  <small>Om personlig överlämning passar</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>
+              <span>03</span>
+              Kontaktuppgifter
+            </legend>
+
+            <div class="form-row">
+              <label class="form-field">
+                <span>Namn <b>*</b></span>
+                <input
+                  type="text"
+                  name="name"
+                  autocomplete="name"
+                  maxlength="120"
+                  required
+                />
+              </label>
+              <label class="form-field">
+                <span>E-post <b>*</b></span>
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  maxlength="180"
+                  required
+                />
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label class="form-field">
+                <span>Telefon</span>
+                <input
+                  type="tel"
+                  name="phone"
+                  autocomplete="tel"
+                  maxlength="40"
+                  placeholder="Valfritt"
+                />
+              </label>
+              <label class="form-field">
+                <span>Ort</span>
+                <input
+                  type="text"
+                  name="city"
+                  autocomplete="address-level2"
+                  maxlength="120"
+                  placeholder="Valfritt"
+                />
+              </label>
+            </div>
+
+            <label class="consent-field">
+              <input type="checkbox" name="consent" value="yes" required />
+              <span>
+                Jag godkänner att Arts Tcg använder uppgifterna för att
+                återkomma om min förfrågan. <b>*</b>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="sell-form__footer">
+            <p>
+              Genom att skicka förfrågan förbinder du dig inte till att sälja.
+            </p>
+            <button class="sell-submit" type="submit">
+              <span>Skicka förfrågan</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="form-status" data-form-status aria-live="polite"></div>
+        </form>
+
+        <div class="sell-success" data-sell-success hidden>
+          <span class="sell-success__mark" aria-hidden="true">✓</span>
+          <p class="eyebrow">Förfrågan mottagen</p>
+          <h2>Tack. Vi tittar på din samling.</h2>
+          <p>
+            Vi återkommer till e-postadressen du angav när vi har gått igenom
+            underlaget.
+          </p>
+          <button type="button" class="button button-secondary" data-new-submission>
+            Skicka en ny förfrågan
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sell-faq page-shell">
+    <div class="sell-faq__header" data-reveal>
+      <p class="eyebrow">Bra att veta</p>
+      <h2>Vanliga frågor innan du skickar.</h2>
+    </div>
+    <div class="sell-faq__list" data-reveal>
+      <details>
+        <summary>Köper ni alla typer av Pokémonkort? <span>+</span></summary>
+        <p>
+          Vi gör ett urval utifrån efterfrågan, skick och helheten i samlingen.
+          Skicka gärna in även om du är osäker.
+        </p>
+      </details>
+      <details>
+        <summary>Måste jag veta exakt värde? <span>+</span></summary>
+        <p>
+          Nej. Bilder och en enkel beskrivning räcker för en första bedömning.
+        </p>
+      </details>
+      <details>
+        <summary>Ska jag skicka korten direkt? <span>+</span></summary>
+        <p>
+          Vänta tills vi har återkommit. Om vi går vidare får du tydliga
+          instruktioner för säker frakt eller överlämning.
+        </p>
+      </details>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-sell-form]");
+  const panel = document.querySelector<HTMLElement>(".sell-form-panel");
+  const success = document.querySelector<HTMLElement>("[data-sell-success]");
+  const status = document.querySelector<HTMLElement>("[data-form-status]");
+  const imageInput =
+    document.querySelector<HTMLInputElement>("[data-image-input]");
+  const preview = document.querySelector<HTMLElement>("[data-upload-preview]");
+  const startedAt = document.querySelector<HTMLInputElement>("[data-started-at]");
+  const newSubmission = document.querySelector<HTMLButtonElement>(
+    "[data-new-submission]",
+  );
+
+  if (startedAt) startedAt.value = String(Date.now());
+
+  let preparedImages: File[] = [];
+
+  const setStatus = (
+    message: string,
+    type: "idle" | "error" | "loading" = "idle",
+  ) => {
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.type = type;
+  };
+
+  const compressImage = async (file: File) => {
+    const bitmap = await createImageBitmap(file);
+    const maxDimension = 1600;
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+
+    if (!context) throw new Error("Bilden kunde inte behandlas.");
+
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob(resolve, "image/jpeg", 0.78);
+    });
+
+    if (!blob) throw new Error("Bilden kunde inte komprimeras.");
+
+    const filename = file.name.replace(/\.[^.]+$/, "") || "pokemonkort";
+    return new File([blob], `${filename}.jpg`, { type: "image/jpeg" });
+  };
+
+  const renderPreviews = () => {
+    if (!preview) return;
+    preview.innerHTML = "";
+
+    preparedImages.forEach((file, index) => {
+      const item = document.createElement("div");
+      item.className = "upload-preview__item";
+
+      const image = document.createElement("img");
+      image.src = URL.createObjectURL(file);
+      image.alt = `Vald bild ${index + 1}`;
+      image.onload = () => URL.revokeObjectURL(image.src);
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.setAttribute("aria-label", `Ta bort ${file.name}`);
+      remove.textContent = "×";
+      remove.addEventListener("click", () => {
+        preparedImages.splice(index, 1);
+        if (imageInput) imageInput.value = "";
+        renderPreviews();
+      });
+
+      item.append(image, remove);
+      preview.append(item);
+    });
+  };
+
+  imageInput?.addEventListener("change", async () => {
+    const files = Array.from(imageInput.files || []).slice(0, 4);
+    setStatus(files.length ? "Förbereder bilder..." : "", "loading");
+
+    try {
+      preparedImages = await Promise.all(files.map(compressImage));
+      const totalSize = preparedImages.reduce((sum, file) => sum + file.size, 0);
+
+      if (totalSize > 3 * 1024 * 1024) {
+        preparedImages = [];
+        throw new Error(
+          "Bilderna blir för stora tillsammans. Välj färre eller mindre bilder.",
+        );
+      }
+
+      renderPreviews();
+      setStatus("");
+    } catch (error) {
+      renderPreviews();
+      setStatus(
+        error instanceof Error ? error.message : "Bilderna kunde inte läsas.",
+        "error",
+      );
+    }
+  });
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      setStatus("Kontrollera de markerade obligatoriska fälten.", "error");
+      return;
+    }
+
+    const submitButton = form.querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    );
+    const formData = new FormData(form);
+    formData.delete("images");
+    preparedImages.forEach((image) => formData.append("images", image));
+
+    submitButton?.setAttribute("disabled", "");
+    setStatus("Skickar din förfrågan...", "loading");
+
+    try {
+      const response = await fetch("/api/sell", {
+        method: "POST",
+        body: formData,
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        if (result.fallbackUrl) {
+          setStatus("", "idle");
+          if (status) {
+            const fallback = document.createElement("a");
+            fallback.href = result.fallbackUrl;
+            fallback.textContent = "Vi kunde inte skicka direkt. Skicka via din e-postapp →";
+            status.append(fallback);
+          }
+          return;
+        }
+
+        throw new Error(result.error || "Förfrågan kunde inte skickas.");
+      }
+
+      form.hidden = true;
+      if (success) success.hidden = false;
+      panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      setStatus(
+        error instanceof Error
+          ? error.message
+          : "Något gick fel. Försök igen eller kontakta oss via e-post.",
+        "error",
+      );
+    } finally {
+      submitButton?.removeAttribute("disabled");
+    }
+  });
+
+  newSubmission?.addEventListener("click", () => {
+    form?.reset();
+    preparedImages = [];
+    renderPreviews();
+    setStatus("");
+    if (startedAt) startedAt.value = String(Date.now());
+    if (form) form.hidden = false;
+    if (success) success.hidden = true;
+    panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+</script>
+
+<style>
+  .sell-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    min-height: min(56rem, 100vh);
+    min-height: min(56rem, 100svh);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sell-hero__copy {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    padding: 10rem var(--page-padding) 6rem;
+  }
+
+  .sell-hero h1 {
+    max-width: 7.2em;
+    margin-bottom: 1.5rem;
+    font-size: clamp(3.6rem, 7vw, 7rem);
+    letter-spacing: -0.08em;
+    line-height: 0.88;
+  }
+
+  .sell-hero__lead {
+    max-width: 36rem;
+    margin-bottom: 2rem;
+    color: var(--color-text-muted);
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    line-height: 1.75;
+  }
+
+  .sell-hero__actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .sell-hero__text-link {
+    display: inline-flex;
+    gap: 0.55rem;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .sell-hero__text-link span {
+    color: var(--color-primary);
+  }
+
+  .sell-hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.4rem;
+    margin-top: 3rem;
+    color: #6f6f6b;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .sell-hero__trust span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .sell-hero__trust span::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-primary);
+  }
+
+  .sell-hero__visual {
+    position: relative;
+    display: grid;
+    min-height: 42rem;
+    overflow: hidden;
+    border-left: 1px solid var(--color-border);
+    place-items: center;
+    background: var(--pokemon-psychic-bg);
+    isolation: isolate;
+  }
+
+  .sell-hero__visual::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 74%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--pokemon-psychic-glow);
+  }
+
+  .sell-hero__visual::after {
+    content: "SELL";
+    position: absolute;
+    right: -0.05em;
+    bottom: -0.16em;
+    z-index: -1;
+    color: rgba(255, 255, 255, 0.035);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(10rem, 22vw, 22rem);
+    font-weight: 700;
+    letter-spacing: -0.08em;
+    line-height: 0.8;
+  }
+
+  .sell-hero__visual img {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    width: min(72%, 37rem);
+    height: 66%;
+    object-fit: contain;
+    object-position: center;
+    filter: drop-shadow(0 40px 45px rgba(0, 0, 0, 0.48));
+    transform: translate(-50%, -50%);
+  }
+
+  .sell-hero__index {
+    position: absolute;
+    top: 7.5rem;
+    right: 2rem;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .sell-hero__visual-copy {
+    position: absolute;
+    right: 2rem;
+    bottom: 2rem;
+    left: 2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .sell-hero__visual-copy p {
+    margin-bottom: 0.25rem;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .sell-hero__visual-copy strong {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+    letter-spacing: -0.045em;
+  }
+
+  .sell-process {
+    padding-block: clamp(6rem, 12vw, 11rem);
+  }
+
+  .sell-process__header {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: end;
+    gap: 4rem;
+    margin-bottom: clamp(4rem, 8vw, 7rem);
+  }
+
+  .sell-process__header h2 {
+    max-width: 10em;
+    margin: 0;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: -0.075em;
+    line-height: 0.92;
+  }
+
+  .sell-process__header > p {
+    max-width: 33rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.75;
+  }
+
+  .sell-process__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .sell-process article {
+    min-height: 20rem;
+    padding: 2rem clamp(1.5rem, 3vw, 3rem);
+    border-right: 1px solid var(--color-border);
+  }
+
+  .sell-process article:first-child {
+    padding-left: 0;
+  }
+
+  .sell-process article:last-child {
+    border-right: 0;
+  }
+
+  .sell-process article > span {
+    color: var(--color-primary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+  }
+
+  .sell-process h3 {
+    margin: 6rem 0 0.8rem;
+    font-size: 1.55rem;
+    letter-spacing: -0.04em;
+  }
+
+  .sell-process article p {
+    max-width: 20rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .sell-form-section {
+    padding-block: clamp(5rem, 10vw, 9rem);
+    border-block: 1px solid var(--color-border);
+    background:
+      radial-gradient(circle at 85% 20%, rgba(159, 92, 216, 0.08), transparent 32rem),
+      #0e0e0e;
+  }
+
+  .sell-form-section__inner {
+    display: grid;
+    grid-template-columns: minmax(17rem, 0.58fr) minmax(0, 1.42fr);
+    align-items: start;
+    gap: clamp(3rem, 7vw, 8rem);
+  }
+
+  .sell-form-intro {
+    position: sticky;
+    top: 7.5rem;
+  }
+
+  .sell-form-intro h2 {
+    max-width: 7em;
+    margin-bottom: 1.2rem;
+    font-size: clamp(3rem, 5.5vw, 5rem);
+    letter-spacing: -0.07em;
+    line-height: 0.92;
+  }
+
+  .sell-form-intro > p {
+    max-width: 29rem;
+    color: var(--color-text-muted);
+    line-height: 1.75;
+  }
+
+  .sell-form-note {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .sell-form-note > span {
+    color: var(--color-primary);
+  }
+
+  .sell-form-note strong {
+    font-size: 0.82rem;
+  }
+
+  .sell-form-note p {
+    margin: 0.35rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.76rem;
+    line-height: 1.6;
+  }
+
+  .sell-form-contact {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 2rem;
+  }
+
+  .sell-form-contact span {
+    color: #6d6d69;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .sell-form-contact a {
+    width: fit-content;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .sell-form-panel {
+    scroll-margin-top: 7rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: #121212;
+  }
+
+  .sell-form {
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .sell-form__honeypot {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .form-section {
+    padding: 0 0 3rem;
+    margin: 0 0 3rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .form-section legend {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    margin-bottom: 1.75rem;
+    color: #fff;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .form-section legend span {
+    color: var(--color-primary);
+    font-family: "Inter", sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+  }
+
+  .choice-grid {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .choice-grid--three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .choice-grid--two {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 1.5rem;
+    margin-bottom: 0;
+  }
+
+  .choice-card {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .choice-card input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .choice-card > span {
+    display: grid;
+    min-height: 7.4rem;
+    align-content: end;
+    padding: 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #171717;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .choice-card > span::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 10px;
+    height: 10px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .choice-card:hover > span {
+    border-color: rgba(255, 255, 255, 0.24);
+    transform: translateY(-2px);
+  }
+
+  .choice-card input:focus-visible + span {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .choice-card input:checked + span {
+    border-color: rgba(212, 240, 66, 0.5);
+    background: rgba(212, 240, 66, 0.055);
+  }
+
+  .choice-card input:checked + span::before {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    box-shadow: inset 0 0 0 3px #171717;
+  }
+
+  .choice-card strong {
+    font-size: 0.84rem;
+  }
+
+  .choice-card small {
+    margin-top: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.68rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .form-field {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1rem;
+  }
+
+  .form-field > span:first-child {
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .form-field b,
+  .consent-field b {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .form-field input,
+  .form-field textarea,
+  .form-field select {
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    color: #fff;
+    background: #181818;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .form-field input,
+  .form-field select {
+    min-height: 54px;
+    padding: 0 1rem;
+  }
+
+  .form-field textarea {
+    min-height: 9rem;
+    padding: 1rem;
+    resize: vertical;
+  }
+
+  .form-field input::placeholder,
+  .form-field textarea::placeholder {
+    color: #686864;
+  }
+
+  .form-field input:focus,
+  .form-field textarea:focus,
+  .form-field select:focus {
+    border-color: rgba(212, 240, 66, 0.55);
+    outline: 0;
+    background: #1b1b1b;
+    box-shadow: 0 0 0 3px rgba(212, 240, 66, 0.07);
+  }
+
+  .form-field > small {
+    color: #6f6f6a;
+    font-size: 0.67rem;
+  }
+
+  .select-shell {
+    position: relative;
+  }
+
+  .select-shell::after {
+    content: "⌄";
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    color: var(--color-text-muted);
+    transform: translateY(-55%);
+    pointer-events: none;
+  }
+
+  .select-shell select {
+    padding-right: 2.8rem;
+    appearance: none;
+  }
+
+  .upload-field {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    min-height: 7.5rem;
+    padding: 1.2rem;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-sm);
+    background: #171717;
+    cursor: pointer;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .upload-field:hover {
+    border-color: rgba(212, 240, 66, 0.5);
+    background: rgba(212, 240, 66, 0.035);
+  }
+
+  .upload-field input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .upload-field__icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    place-items: center;
+    color: #0b0b0b;
+    background: var(--color-primary);
+    font-size: 1.2rem;
+  }
+
+  .upload-field > span:nth-child(3) {
+    display: grid;
+  }
+
+  .upload-field strong {
+    font-size: 0.84rem;
+  }
+
+  .upload-field small {
+    margin-top: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.68rem;
+  }
+
+  .upload-field em {
+    color: var(--color-primary);
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .upload-preview {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+
+  :global(.upload-preview__item) {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: #1b1b1b;
+  }
+
+  :global(.upload-preview__item img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  :global(.upload-preview__item button) {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    place-items: center;
+    color: #fff;
+    background: rgba(11, 11, 11, 0.78);
+    cursor: pointer;
+  }
+
+  .consent-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    cursor: pointer;
+  }
+
+  .consent-field input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin-top: 0.1rem;
+    accent-color: var(--color-primary);
+  }
+
+  .sell-form__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .sell-form__footer p {
+    max-width: 25rem;
+    margin: 0;
+    color: #6f6f6a;
+    font-size: 0.7rem;
+    line-height: 1.55;
+  }
+
+  .sell-submit {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5rem;
+    min-width: 14rem;
+    min-height: 58px;
+    padding: 0 1.3rem;
+    border: 0;
+    border-radius: 12px;
+    color: #0b0b0b;
+    background: var(--color-primary);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .sell-submit:hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-2px);
+  }
+
+  .sell-submit:disabled {
+    color: #777;
+    background: #242424;
+    cursor: wait;
+    transform: none;
+  }
+
+  .form-status {
+    min-height: 1.4rem;
+    margin-top: 1rem;
+    color: var(--color-primary);
+    font-size: 0.76rem;
+  }
+
+  .form-status[data-type="error"] {
+    color: #ff9a82;
+  }
+
+  .form-status a {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .sell-success {
+    display: grid;
+    justify-items: start;
+    min-height: 42rem;
+    align-content: center;
+    padding: clamp(2rem, 6vw, 6rem);
+    background:
+      radial-gradient(circle at 100% 0%, rgba(212, 240, 66, 0.09), transparent 28rem),
+      #121212;
+  }
+
+  .sell-success[hidden] {
+    display: none;
+  }
+
+  .sell-success__mark {
+    display: grid;
+    width: 62px;
+    height: 62px;
+    margin-bottom: 2.5rem;
+    border-radius: 50%;
+    place-items: center;
+    color: #0b0b0b;
+    background: var(--color-primary);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .sell-success h2 {
+    max-width: 9em;
+    margin-bottom: 1rem;
+    font-size: clamp(2.8rem, 5vw, 4.8rem);
+    letter-spacing: -0.07em;
+    line-height: 0.94;
+  }
+
+  .sell-success > p:not(.eyebrow) {
+    max-width: 31rem;
+    margin-bottom: 2rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .sell-faq {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(3rem, 8vw, 9rem);
+    padding-block: clamp(6rem, 12vw, 11rem);
+  }
+
+  .sell-faq__header h2 {
+    max-width: 8em;
+    margin: 0;
+    font-size: clamp(3rem, 5.5vw, 5rem);
+    letter-spacing: -0.07em;
+    line-height: 0.94;
+  }
+
+  .sell-faq__list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .sell-faq details {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sell-faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 1.5rem 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .sell-faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .sell-faq summary span {
+    color: var(--color-primary);
+    transition: transform 180ms ease;
+  }
+
+  .sell-faq details[open] summary span {
+    transform: rotate(45deg);
+  }
+
+  .sell-faq details p {
+    max-width: 38rem;
+    padding-bottom: 1.5rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.84rem;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 950px) {
+    .sell-hero,
+    .sell-form-section__inner,
+    .sell-faq {
+      grid-template-columns: 1fr;
+    }
+
+    .sell-hero__visual {
+      min-height: 38rem;
+      border-top: 1px solid var(--color-border);
+      border-left: 0;
+    }
+
+    .sell-form-intro {
+      position: static;
+    }
+
+    .sell-form-intro h2 {
+      max-width: 10em;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .sell-process__header {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .sell-process__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sell-process article,
+    .sell-process article:first-child {
+      min-height: 0;
+      padding: 2rem 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .sell-process h3 {
+      margin-top: 3rem;
+    }
+
+    .choice-grid--three {
+      grid-template-columns: 1fr;
+    }
+
+    .choice-grid--three .choice-card > span {
+      min-height: 5.5rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .sell-hero__copy {
+      padding-top: 8.5rem;
+    }
+
+    .sell-hero h1 {
+      font-size: clamp(3.3rem, 17vw, 5rem);
+    }
+
+    .sell-hero__actions,
+    .sell-form__footer {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .sell-hero__actions {
+      align-items: flex-start;
+    }
+
+    .sell-hero__visual {
+      min-height: clamp(29rem, 125vw, 34rem);
+    }
+
+    .sell-hero__visual img {
+      top: 47%;
+      width: 70%;
+      height: 62%;
+    }
+
+    .sell-hero__index {
+      top: 1.5rem;
+      right: 1.25rem;
+    }
+
+    .sell-hero__visual-copy {
+      right: 1.25rem;
+      bottom: 1.25rem;
+      left: 1.25rem;
+    }
+
+    .sell-form {
+      padding: 1.25rem;
+    }
+
+    .form-row,
+    .choice-grid--two {
+      grid-template-columns: 1fr;
+    }
+
+    .choice-grid--two .choice-card > span {
+      min-height: 6rem;
+    }
+
+    .upload-field {
+      grid-template-columns: auto 1fr;
+    }
+
+    .upload-field em {
+      grid-column: 2;
+    }
+
+    .upload-preview {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sell-submit {
+      width: 100%;
+    }
+
+    .sell-faq summary {
+      font-size: 0.84rem;
+    }
+  }
+</style>

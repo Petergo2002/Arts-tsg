@@ -64,6 +64,11 @@ const isActive = (href: string) =>
             <span>Om oss</span>
             <span class="nav-arrow" aria-hidden="true">↗</span>
           </a>
+          <a href="/sell" class:list={{ active: isActive("/sell") }}>
+            <span class="nav-index">05</span>
+            <span>Sälj kort</span>
+            <span class="nav-arrow" aria-hidden="true">↗</span>
+          </a>
 
           <div class="mobile-menu-footer">
             <div>
@@ -129,6 +134,7 @@ const isActive = (href: string) =>
             <p class="footer-label">Upptäck</p>
             <a href="/products">Alla kort</a>
             <a href="/collections">Kollektioner</a>
+            <a href="/sell">Sälj dina kort</a>
             <a href="/about">Vår berättelse</a>
           </div>
           <div>

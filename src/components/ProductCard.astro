@@ -8,7 +8,14 @@ interface Props {
 }
 
 const { product, index = 0 } = Astro.props;
-const accent = index % 2 === 0 ? "fire" : "psychic";
+const productIdentity = `${product.handle} ${product.title}`;
+const accent = /charizard|eld|fire/i.test(productIdentity)
+  ? "fire"
+  : /mewtwo|psyk|psychic/i.test(productIdentity)
+    ? "psychic"
+    : index % 2 === 0
+      ? "fire"
+      : "psychic";
 ---
 
 <article
@@ -75,7 +82,6 @@ const accent = index % 2 === 0 ? "fire" : "psychic";
   .product-card__visual::after {
     content: "";
     position: absolute;
-    border-radius: 50%;
     pointer-events: none;
   }
 
@@ -83,41 +89,31 @@ const accent = index % 2 === 0 ? "fire" : "psychic";
     z-index: -2;
     width: 75%;
     aspect-ratio: 1;
+    border-radius: 50%;
     background: var(--card-glow);
-    filter: blur(5px);
     transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .product-card__visual::after {
-    z-index: -1;
-    width: 54%;
-    aspect-ratio: 1;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow:
-      0 0 0 3rem rgba(255, 255, 255, 0.015),
-      0 0 0 6rem rgba(255, 255, 255, 0.01);
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(
+      circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(255, 255, 255, 0.14),
+      transparent 32%
+    );
+    opacity: 0;
+    transition: opacity 280ms ease;
   }
 
   .product-card--fire .product-card__visual {
-    --card-glow: radial-gradient(circle, rgba(193, 83, 22, 0.55), transparent 68%);
-    background:
-      radial-gradient(
-        circle at var(--spot-x, 50%) var(--spot-y, 50%),
-        rgba(255, 166, 78, 0.13),
-        transparent 30%
-      ),
-      #21130d;
+    --card-glow: var(--pokemon-fire-glow);
+    background: var(--pokemon-fire-bg);
   }
 
   .product-card--psychic .product-card__visual {
-    --card-glow: radial-gradient(circle, rgba(128, 72, 177, 0.58), transparent 68%);
-    background:
-      radial-gradient(
-        circle at var(--spot-x, 50%) var(--spot-y, 50%),
-        rgba(196, 134, 255, 0.13),
-        transparent 30%
-      ),
-      #17101f;
+    --card-glow: var(--pokemon-psychic-glow);
+    background: var(--pokemon-psychic-bg);
   }
 
   .product-card__visual img {
@@ -127,9 +123,15 @@ const accent = index % 2 === 0 ? "fire" : "psychic";
     width: min(74%, 28rem);
     height: 74%;
     object-fit: contain;
+    object-position: center;
     filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.42));
     transform: translate(-50%, -50%);
     transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .product-card--fire .product-card__visual img {
+    width: min(108%, 35rem);
+    height: 82%;
   }
 
   .product-card__visual:hover img {
@@ -141,6 +143,10 @@ const accent = index % 2 === 0 ? "fire" : "psychic";
 
   .product-card__visual:hover::before {
     transform: scale(1.12);
+  }
+
+  .product-card__visual:hover::after {
+    opacity: 1;
   }
 
   .product-card__visual:hover {
@@ -242,7 +248,20 @@ const accent = index % 2 === 0 ? "fire" : "psychic";
 
   @media (max-width: 560px) {
     .product-card__visual {
-      aspect-ratio: 1 / 1.08;
+      aspect-ratio: 1 / 1.04;
+    }
+
+    .product-card__visual img,
+    .product-card__visual:hover img {
+      width: 70%;
+      height: 70%;
+      transform: translate(-50%, -50%);
+    }
+
+    .product-card--fire .product-card__visual img,
+    .product-card--fire .product-card__visual:hover img {
+      width: 104%;
+      height: 78%;
     }
 
     .product-card__action {

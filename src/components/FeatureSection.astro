@@ -179,13 +179,13 @@
   }
 
   .feature-card--fire {
-    --feature-glow: radial-gradient(circle, rgba(236, 103, 28, 0.56), transparent 68%);
-    background: #24120b;
+    --feature-glow: var(--pokemon-fire-glow);
+    background: var(--pokemon-fire-bg);
   }
 
   .feature-card--psychic {
-    --feature-glow: radial-gradient(circle, rgba(159, 92, 216, 0.55), transparent 68%);
-    background: #190e22;
+    --feature-glow: var(--pokemon-psychic-glow);
+    background: var(--pokemon-psychic-bg);
   }
 
   .feature-card:hover::before {
@@ -362,7 +362,32 @@
       border-bottom: 1px solid var(--color-border);
     }
 
+    .feature-card {
+      min-height: clamp(29rem, 132vw, 34rem);
+    }
+
+    .feature-card img,
+    .feature-card:hover img {
+      width: 72%;
+      height: 68%;
+      transform: translate(-50%, -54%);
+    }
+
+    .feature-card--fire img,
+    .feature-card--fire:hover img {
+      width: 108%;
+      height: 76%;
+    }
+
+    .feature-card__number {
+      top: 1.1rem;
+      right: 1.1rem;
+    }
+
     .feature-card__content {
+      right: 1.1rem;
+      bottom: 1.1rem;
+      left: 1.1rem;
       grid-template-columns: 1fr;
       gap: 0.8rem;
     }

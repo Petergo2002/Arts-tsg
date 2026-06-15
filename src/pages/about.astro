@@ -16,8 +16,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </p>
     </div>
     <div class="about-hero__visual" aria-hidden="true">
-      <span class="about-orbit about-orbit--one"></span>
-      <span class="about-orbit about-orbit--two"></span>
       <img
         src="/pokemon/charizardgreenscreen-upscaled/ezgif-frame-001.webp"
         alt=""
@@ -150,32 +148,35 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     overflow: hidden;
     border-left: 1px solid var(--color-border);
     place-items: center;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(194, 82, 23, 0.42), transparent 34%),
-      #1b100b;
+    background: var(--pokemon-fire-bg);
     isolation: isolate;
   }
 
-  .about-hero__visual img {
-    z-index: 2;
-    width: min(72%, 43rem);
-    filter: drop-shadow(0 40px 45px rgba(0, 0, 0, 0.45));
-  }
-
-  .about-orbit {
+  .about-hero__visual::before,
+  .about-feature__visual::before {
+    content: "";
     position: absolute;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: -1;
+    width: 75%;
+    aspect-ratio: 1;
     border-radius: 50%;
   }
 
-  .about-orbit--one {
-    width: 55%;
-    aspect-ratio: 1;
+  .about-hero__visual::before {
+    background: var(--pokemon-fire-glow);
   }
 
-  .about-orbit--two {
-    width: 78%;
-    aspect-ratio: 1;
+  .about-hero__visual img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: min(108%, 57rem);
+    height: 82%;
+    object-fit: contain;
+    object-position: center;
+    filter: drop-shadow(0 40px 45px rgba(0, 0, 0, 0.45));
+    transform: translate(-50%, -50%);
   }
 
   .about-hero__word {
@@ -324,17 +325,28 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   }
 
   .about-feature__visual {
+    position: relative;
     display: grid;
     overflow: hidden;
     place-items: center;
-    background:
-      radial-gradient(circle, rgba(151, 78, 211, 0.43), transparent 36%),
-      #171019;
+    background: var(--pokemon-psychic-bg);
+    isolation: isolate;
+  }
+
+  .about-feature__visual::before {
+    background: var(--pokemon-psychic-glow);
   }
 
   .about-feature__visual img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
     width: min(72%, 31rem);
+    height: 72%;
+    object-fit: contain;
+    object-position: center;
     filter: drop-shadow(0 35px 40px rgba(0, 0, 0, 0.5));
+    transform: translate(-50%, -50%);
   }
 
   .about-feature__copy {
@@ -372,9 +384,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     }
 
     .about-hero__visual {
-      min-height: 38rem;
+      min-height: clamp(27rem, 112vw, 36rem);
       border-top: 1px solid var(--color-border);
       border-left: 0;
+    }
+
+    .about-hero__visual img {
+      width: min(104%, 47rem);
+      height: 78%;
     }
 
     .about-numbers__grid,
@@ -402,7 +419,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     }
 
     .about-feature__visual {
-      min-height: 35rem;
+      min-height: clamp(26rem, 105vw, 34rem);
+    }
+
+    .about-feature__visual img {
+      width: min(70%, 28rem);
+      height: 70%;
     }
   }
 </style>
