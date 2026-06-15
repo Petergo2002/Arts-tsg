@@ -1,0 +1,265 @@
+---
+import { formatMoney } from "../lib/format";
+import type { Product } from "../lib/shopify";
+
+interface Props {
+  product: Product;
+  index?: number;
+}
+
+const { product, index = 0 } = Astro.props;
+const accent = index % 2 === 0 ? "fire" : "psychic";
+---
+
+<article
+  class={`product-card product-card--${accent}`}
+  data-reveal
+  style={`--reveal-delay: ${Math.min(index, 3) * 70}ms`}
+>
+  <a
+    class="product-card__visual"
+    href={`/products/${product.handle}`}
+    data-pointer-motion
+  >
+    <span class="product-card__badge">
+      {index % 3 === 0 ? "Utvalt" : "Samlarkort"}
+    </span>
+    {
+      product.featuredImage ? (
+        <img
+          src={product.featuredImage.url}
+          alt={product.featuredImage.altText || product.title}
+          width={product.featuredImage.width || 600}
+          height={product.featuredImage.height || 600}
+          loading="lazy"
+        />
+      ) : (
+        <span class="product-card__placeholder">Arts Tcg</span>
+      )
+    }
+    <span class="product-card__action" aria-hidden="true">↗</span>
+  </a>
+
+  <div class="product-card__meta">
+    <div>
+      <p class="product-card__type">Pokémonkort</p>
+      <h2><a href={`/products/${product.handle}`}>{product.title}</a></h2>
+    </div>
+    <p class="product-card__price">
+      Från {formatMoney(product.priceRange.minVariantPrice)}
+    </p>
+  </div>
+</article>
+
+<style>
+  .product-card {
+    min-width: 0;
+  }
+
+  .product-card__visual {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1 / 1.02;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    place-items: center;
+    isolation: isolate;
+    transition:
+      border-color 240ms ease,
+      box-shadow 240ms ease,
+      transform 240ms ease;
+  }
+
+  .product-card__visual::before,
+  .product-card__visual::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .product-card__visual::before {
+    z-index: -2;
+    width: 75%;
+    aspect-ratio: 1;
+    background: var(--card-glow);
+    filter: blur(5px);
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .product-card__visual::after {
+    z-index: -1;
+    width: 54%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      0 0 0 3rem rgba(255, 255, 255, 0.015),
+      0 0 0 6rem rgba(255, 255, 255, 0.01);
+  }
+
+  .product-card--fire .product-card__visual {
+    --card-glow: radial-gradient(circle, rgba(193, 83, 22, 0.55), transparent 68%);
+    background:
+      radial-gradient(
+        circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgba(255, 166, 78, 0.13),
+        transparent 30%
+      ),
+      #21130d;
+  }
+
+  .product-card--psychic .product-card__visual {
+    --card-glow: radial-gradient(circle, rgba(128, 72, 177, 0.58), transparent 68%);
+    background:
+      radial-gradient(
+        circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgba(196, 134, 255, 0.13),
+        transparent 30%
+      ),
+      #17101f;
+  }
+
+  .product-card__visual img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(74%, 28rem);
+    height: 74%;
+    object-fit: contain;
+    filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.42));
+    transform: translate(-50%, -50%);
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .product-card__visual:hover img {
+    transform: translate(
+      calc(-50% + var(--pointer-x, 0px)),
+      calc(-50% + var(--pointer-y, 0px) - 9px)
+    ) scale(1.035) rotate(-1deg);
+  }
+
+  .product-card__visual:hover::before {
+    transform: scale(1.12);
+  }
+
+  .product-card__visual:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+    transform: translateY(-3px);
+  }
+
+  .product-card__badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.78);
+    background: rgba(11, 11, 11, 0.35);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+  }
+
+  .product-card__action {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    place-items: center;
+    color: #0b0b0b;
+    background: var(--color-primary);
+    font-size: 1.1rem;
+    transform: translateY(8px);
+    opacity: 0;
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+
+  .product-card__visual:hover .product-card__action {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .product-card__placeholder {
+    color: rgba(255, 255, 255, 0.12);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+  }
+
+  .product-card__meta {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.2rem 0.25rem 0;
+  }
+
+  .product-card__type {
+    margin-bottom: 0.35rem;
+    color: var(--color-text-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .product-card h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    letter-spacing: -0.035em;
+  }
+
+  .product-card h2 a {
+    text-decoration: none;
+    background-image: linear-gradient(var(--color-primary), var(--color-primary));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0 1px;
+    transition: background-size 220ms ease;
+  }
+
+  .product-card:hover h2 a {
+    background-size: 100% 1px;
+  }
+
+  .product-card__price {
+    flex: 0 0 auto;
+    margin: 0 0 0.15rem;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 560px) {
+    .product-card__visual {
+      aspect-ratio: 1 / 1.08;
+    }
+
+    .product-card__action {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-card__visual,
+    .product-card__visual:hover {
+      transform: none;
+    }
+
+    .product-card__visual img,
+    .product-card__visual:hover img {
+      transform: translate(-50%, -50%);
+    }
+  }
+</style>

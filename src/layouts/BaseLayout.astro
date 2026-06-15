@@ -1,0 +1,324 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = "Arts Tcg samlar noggrant utvalda Pokémonkort för samlare i hela Sverige.",
+} = Astro.props;
+
+const pageTitle = title.includes("Arts Tcg") ? title : `${title} | Arts Tcg`;
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? pathname === href : pathname.startsWith(href);
+---
+
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0b0b" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Hoppa till innehållet</a>
+
+    <header class="site-header" data-site-header>
+      <nav class="site-nav" aria-label="Huvudnavigation">
+        <a href="/" class="logo" aria-label="Arts Tcg, startsida">
+          <span class="logo-mark" aria-hidden="true"></span>
+          Arts Tcg
+        </a>
+
+        <div class="nav-links" id="main-navigation">
+          <p class="mobile-menu-kicker">Meny</p>
+          <a href="/" class:list={{ active: isActive("/") }}>
+            <span class="nav-index">01</span>
+            <span>Hem</span>
+            <span class="nav-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="/products" class:list={{ active: isActive("/products") }}>
+            <span class="nav-index">02</span>
+            <span>Kort</span>
+            <span class="nav-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="/collections"
+            class:list={{ active: isActive("/collections") }}
+          >
+            <span class="nav-index">03</span>
+            <span>Kollektioner</span>
+            <span class="nav-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="/about" class:list={{ active: isActive("/about") }}>
+            <span class="nav-index">04</span>
+            <span>Om oss</span>
+            <span class="nav-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <div class="mobile-menu-footer">
+            <div>
+              <p>Behöver du hjälp?</p>
+              <a href="mailto:hej@artstcg.se">hej@artstcg.se</a>
+            </div>
+            <span>Arts Tcg Borås AB · 2026</span>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <a
+            href="/cart"
+            class:list={["cart-link", { active: isActive("/cart") }]}
+            aria-label="Öppna varukorgen"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              aria-hidden="true"
+            >
+              <path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L20.5 7H6.2M9.5 20a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Zm8 0a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"></path>
+            </svg>
+            <span>Varukorg</span>
+          </a>
+
+          <button
+            class="menu-button"
+            type="button"
+            aria-label="Öppna navigationen"
+            aria-controls="main-navigation"
+            aria-expanded="false"
+            data-menu-button
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-top">
+        <div class="footer-intro">
+          <a href="/" class="logo footer-logo">
+            <span class="logo-mark" aria-hidden="true"></span>
+            Arts Tcg
+          </a>
+          <h2>Kort med en historia värd att bevara.</h2>
+          <p>
+            Ett svenskt samlarhem för ikoniska Pokémonkort, tydliga köp och
+            personlig service.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <div>
+            <p class="footer-label">Upptäck</p>
+            <a href="/products">Alla kort</a>
+            <a href="/collections">Kollektioner</a>
+            <a href="/about">Vår berättelse</a>
+          </div>
+          <div>
+            <p class="footer-label">Hjälp</p>
+            <a href="mailto:hej@artstcg.se">Kontakta oss</a>
+            <a href="/cart">Varukorg</a>
+            <a href="/about#trygghet">Trygg handel</a>
+          </div>
+        </div>
+
+        <div class="footer-newsletter">
+          <p class="footer-label">Samlarnytt</p>
+          <h3>Få första tjing på nya släpp.</h3>
+          <form data-newsletter>
+            <label class="sr-only" for="footer-email">E-postadress</label>
+            <input
+              id="footer-email"
+              type="email"
+              placeholder="din@epost.se"
+              autocomplete="email"
+              required
+            />
+            <button type="submit" aria-label="Prenumerera på samlarnytt">→</button>
+          </form>
+          <p class="newsletter-status" data-newsletter-status aria-live="polite">
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© {new Date().getFullYear()} Arts Tcg Borås AB</span>
+        <span>Skapat för samlare i Sverige</span>
+      </div>
+    </footer>
+
+    <script>
+      const menuButton =
+        document.querySelector<HTMLButtonElement>("[data-menu-button]");
+      const navigation = document.querySelector<HTMLElement>("#main-navigation");
+      const header = document.querySelector<HTMLElement>("[data-site-header]");
+      const cartLink = document.querySelector<HTMLAnchorElement>(".cart-link");
+
+      if (menuButton && navigation) {
+        const menuLinks = Array.from(
+          navigation.querySelectorAll<HTMLAnchorElement>("a"),
+        );
+
+        const closeMenu = () => {
+          menuButton.setAttribute("aria-expanded", "false");
+          menuButton.setAttribute("aria-label", "Öppna navigationen");
+          navigation.classList.remove("is-open");
+          header?.classList.remove("menu-open");
+          document.body.classList.remove("menu-open");
+          cartLink?.removeAttribute("aria-hidden");
+          cartLink?.removeAttribute("tabindex");
+        };
+
+        menuButton.addEventListener("click", () => {
+          const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+          menuButton.setAttribute("aria-expanded", String(!isOpen));
+          menuButton.setAttribute(
+            "aria-label",
+            isOpen ? "Öppna navigationen" : "Stäng navigationen",
+          );
+          navigation.classList.toggle("is-open", !isOpen);
+          header?.classList.toggle("menu-open", !isOpen);
+          document.body.classList.toggle("menu-open", !isOpen);
+
+          if (!isOpen) {
+            cartLink?.setAttribute("aria-hidden", "true");
+            cartLink?.setAttribute("tabindex", "-1");
+            window.requestAnimationFrame(() => {
+              menuLinks[0]?.focus({ preventScroll: true });
+            });
+          } else {
+            cartLink?.removeAttribute("aria-hidden");
+            cartLink?.removeAttribute("tabindex");
+          }
+        });
+
+        navigation.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", closeMenu);
+        });
+
+        document.addEventListener("keydown", (event) => {
+          const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+
+          if (event.key === "Escape" && isOpen) {
+            closeMenu();
+            menuButton.focus();
+          }
+
+          if (event.key === "Tab" && isOpen) {
+            const focusable = [...menuLinks, menuButton];
+            const currentIndex = focusable.indexOf(
+              document.activeElement as HTMLAnchorElement | HTMLButtonElement,
+            );
+            const direction = event.shiftKey ? -1 : 1;
+            const nextIndex =
+              currentIndex === -1
+                ? 0
+                : (currentIndex + direction + focusable.length) %
+                  focusable.length;
+
+            event.preventDefault();
+            focusable[nextIndex]?.focus();
+          }
+        });
+
+        document.addEventListener("click", (event) => {
+          const target = event.target;
+          if (
+            target instanceof Node &&
+            !navigation.contains(target) &&
+            !menuButton.contains(target)
+          ) {
+            closeMenu();
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 900) closeMenu();
+        });
+      }
+
+      const updateHeader = () => {
+        header?.classList.toggle("is-scrolled", window.scrollY > 24);
+      };
+      window.addEventListener("scroll", updateHeader, { passive: true });
+      updateHeader();
+
+      const revealItems = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -40px" },
+        );
+        revealItems.forEach((item) => observer.observe(item));
+      } else {
+        revealItems.forEach((item) => item.classList.add("is-visible"));
+      }
+
+      const motionAllowed =
+        window.matchMedia("(prefers-reduced-motion: no-preference)").matches &&
+        window.matchMedia("(pointer: fine)").matches;
+
+      if (motionAllowed) {
+        document
+          .querySelectorAll<HTMLElement>("[data-pointer-motion]")
+          .forEach((surface) => {
+            surface.addEventListener("pointermove", (event) => {
+              const bounds = surface.getBoundingClientRect();
+              const x = (event.clientX - bounds.left) / bounds.width;
+              const y = (event.clientY - bounds.top) / bounds.height;
+
+              surface.style.setProperty("--spot-x", `${x * 100}%`);
+              surface.style.setProperty("--spot-y", `${y * 100}%`);
+              surface.style.setProperty("--pointer-x", `${(x - 0.5) * 12}px`);
+              surface.style.setProperty("--pointer-y", `${(y - 0.5) * 10}px`);
+            });
+
+            surface.addEventListener("pointerleave", () => {
+              surface.style.removeProperty("--spot-x");
+              surface.style.removeProperty("--spot-y");
+              surface.style.removeProperty("--pointer-x");
+              surface.style.removeProperty("--pointer-y");
+            });
+          });
+      }
+
+      document
+        .querySelectorAll<HTMLFormElement>("[data-newsletter]")
+        .forEach((form) => {
+          form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const status = form.parentElement?.querySelector<HTMLElement>(
+              "[data-newsletter-status]",
+            );
+            if (status) {
+              status.textContent = "Tack! Du är nu med på listan.";
+            }
+            form.reset();
+          });
+        });
+    </script>
+  </body>
+</html>

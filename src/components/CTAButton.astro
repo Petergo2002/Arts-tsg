@@ -1,0 +1,52 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'small';
+  class?: string;
+}
+const { href, variant = 'primary', class: className } = Astro.props;
+---
+<a href={href} class={`cta-button ${variant} ${className || ''}`}>
+  <slot />
+  {variant !== 'small' && <span class="arrow">↗</span>}
+</a>
+<style>
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.875rem 2rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .arrow {
+    font-size: 1.2em;
+    font-weight: 400;
+  }
+  .primary {
+    background-color: var(--color-primary);
+    color: #000000;
+    box-shadow: 0 4px 15px rgba(212, 240, 66, 0.15);
+  }
+  .primary:hover {
+    background-color: #c4e030;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 240, 66, 0.25);
+  }
+  .small {
+    padding: 0.6rem 1.25rem;
+    font-size: 0.85rem;
+    background-color: var(--color-primary);
+    color: #000;
+    border-radius: 2px;
+  }
+  .small:hover {
+    background-color: #c4e030;
+  }
+</style>

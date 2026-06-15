@@ -1,0 +1,209 @@
+---
+import { formatMoney } from "../lib/format";
+import type { ProductVariant } from "../lib/shopify";
+
+interface Props {
+  variants: ProductVariant[];
+  enabled?: boolean;
+}
+
+const { variants, enabled = true } = Astro.props;
+const availableVariants = variants.filter((variant) => variant.availableForSale);
+---
+
+{
+  !enabled ? (
+    <div class="demo-purchase">
+      <button class="purchase-button" type="button" disabled>
+        Webbutiken öppnar snart
+      </button>
+      <p>Visningssortimentet ersätts automatiskt när Shopify ansluts.</p>
+    </div>
+  ) : availableVariants.length > 0 ? (
+    <form class="purchase-form" data-add-to-cart>
+      <label class="field">
+        <span>Utförande</span>
+        <span class="select-wrap">
+          <select name="merchandiseId">
+            {availableVariants.map((variant) => (
+              <option value={variant.id}>
+                {variant.title} · {formatMoney(variant.price)}
+              </option>
+            ))}
+          </select>
+        </span>
+      </label>
+
+      <label class="field quantity-field">
+        <span>Antal</span>
+        <input name="quantity" type="number" min="1" max="99" value="1" />
+      </label>
+
+      <button class="purchase-button" type="submit">
+        <span>Lägg i varukorgen</span>
+        <span aria-hidden="true">→</span>
+      </button>
+      <p class="cart-status" data-cart-status aria-live="polite"></p>
+    </form>
+  ) : (
+    <div class="sold-out">
+      <p>Det här kortet är tillfälligt slutsålt.</p>
+      <a href="/products">Se andra kort</a>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLFormElement>("[data-add-to-cart]").forEach(
+    (form) => {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const status = form.querySelector<HTMLElement>("[data-cart-status]");
+        const submitButton = form.querySelector<HTMLButtonElement>(
+          'button[type="submit"]',
+        );
+        const formData = new FormData(form);
+        const merchandiseId = formData.get("merchandiseId");
+        const quantity = Number(formData.get("quantity"));
+
+        if (status) status.textContent = "Lägger till kortet...";
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+          const response = await fetch("/api/cart/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ merchandiseId, quantity }),
+          });
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Kortet kunde inte läggas till.");
+          }
+
+          window.location.href = "/cart";
+        } catch (error) {
+          if (status) {
+            status.textContent =
+              error instanceof Error
+                ? error.message
+                : "Kortet kunde inte läggas till.";
+          }
+          if (submitButton) submitButton.disabled = false;
+        }
+      });
+    },
+  );
+</script>
+
+<style>
+  .purchase-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    gap: 1rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .field > span:first-child {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .select-wrap::after {
+    content: "⌄";
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    color: var(--color-text-muted);
+    transform: translateY(-55%);
+    pointer-events: none;
+  }
+
+  select,
+  input {
+    width: 100%;
+    min-height: 54px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    color: #fff;
+    background: #151515;
+  }
+
+  select {
+    padding: 0 2.8rem 0 1rem;
+    appearance: none;
+  }
+
+  input {
+    padding: 0 0.8rem;
+    text-align: center;
+  }
+
+  .purchase-button {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 58px;
+    padding: 0 1.35rem;
+    border: 0;
+    border-radius: 12px;
+    color: #0b0b0b;
+    background: var(--color-primary);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .purchase-button:not(:disabled):hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-2px);
+  }
+
+  .purchase-button:disabled {
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.5);
+    background: #222;
+    cursor: not-allowed;
+  }
+
+  .cart-status {
+    grid-column: 1 / -1;
+    min-height: 1.3em;
+    margin: -0.35rem 0 0;
+    color: var(--color-primary);
+    font-size: 0.8rem;
+  }
+
+  .demo-purchase > p,
+  .sold-out p {
+    margin: 0.8rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    line-height: 1.55;
+  }
+
+  .demo-purchase .purchase-button {
+    width: 100%;
+  }
+
+  .sold-out a {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--color-primary);
+  }
+</style>

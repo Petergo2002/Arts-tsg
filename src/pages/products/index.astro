@@ -1,0 +1,172 @@
+---
+import ProductCard from "../../components/ProductCard.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { fallbackProducts } from "../../lib/catalog";
+import {
+  getProducts,
+  ShopifyConfigError,
+  type Product,
+} from "../../lib/shopify";
+
+let products: Product[] = [];
+let errorMessage: string | null = null;
+let usingDemoCatalog = false;
+
+try {
+  products = await getProducts();
+} catch (error) {
+  if (error instanceof ShopifyConfigError) {
+    products = fallbackProducts;
+    usingDemoCatalog = true;
+  } else {
+    console.error("Kunde inte läsa in produkter:", error);
+    errorMessage = "Sortimentet kunde inte hämtas just nu. Försök igen om en stund.";
+  }
+}
+---
+
+<BaseLayout
+  title="Pokémonkort"
+  description="Upptäck Arts Tcgs noggrant utvalda sortiment av Pokémonkort för svenska samlare."
+>
+  <section class="page-hero products-hero">
+    <div class="page-hero__inner">
+      <p class="eyebrow">Sortiment</p>
+      <h1>Kort värda att stanna för.</h1>
+      <div class="products-hero__bottom">
+        <p class="page-hero__lead">
+          Ett koncentrerat urval av karaktärer, uttryck och samlarögonblick.
+          Varje kort presenteras tydligt och utan onödigt brus.
+        </p>
+        <p class="products-count">{products.length} utvalda kort</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="products-section page-shell">
+    {
+      usingDemoCatalog && (
+        <p class="notice" data-reveal>
+          Du ser Arts Tcgs visningssortiment. Anslut Shopify för att visa butikens
+          aktuella produkter, lagerstatus och priser.
+        </p>
+      )
+    }
+
+    {
+      errorMessage ? (
+        <div class="empty-state" role="alert">
+          <span class="empty-state__icon" aria-hidden="true">!</span>
+          <h2>Vi tappade kontakten.</h2>
+          <p>{errorMessage}</p>
+          <a class="button" href="/products">Försök igen</a>
+        </div>
+      ) : products.length === 0 ? (
+        <div class="empty-state">
+          <span class="empty-state__icon" aria-hidden="true">○</span>
+          <h2>Nya kort är på väg.</h2>
+          <p>Sortimentet fylls på snart. Håll utkik efter nästa släpp.</p>
+          <a class="button button-secondary" href="/">Till startsidan</a>
+        </div>
+      ) : (
+        <div class="products-grid">
+          {products.map((product, index) => (
+            <ProductCard product={product} index={index} />
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="collector-cta">
+    <div data-reveal>
+      <p class="eyebrow">Hittar du inte rätt?</p>
+      <h2>Berätta vad du samlar på.</h2>
+      <p>
+        Vi hjälper gärna till att hålla utkik efter ett särskilt kort, en
+        karaktär eller en serie.
+      </p>
+      <a class="button" href="mailto:hej@artstcg.se">Kontakta oss <span>↗</span></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .products-hero__bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .products-count {
+    flex: 0 0 auto;
+    margin: 0;
+    padding-bottom: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .products-section {
+    padding-block: clamp(4rem, 8vw, 8rem);
+  }
+
+  .products-section .notice {
+    margin-bottom: 2rem;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(3rem, 6vw, 6rem) clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .collector-cta {
+    padding: clamp(5rem, 10vw, 9rem) var(--page-padding);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    background:
+      radial-gradient(circle at 50% 100%, rgba(212, 240, 66, 0.08), transparent 38rem),
+      #0d0d0d;
+  }
+
+  .collector-cta > div {
+    display: grid;
+    justify-items: center;
+    width: min(100%, 55rem);
+    margin-inline: auto;
+  }
+
+  .collector-cta .eyebrow::before {
+    display: none;
+  }
+
+  .collector-cta h2 {
+    max-width: 9em;
+    margin-bottom: 1.2rem;
+    font-size: clamp(3rem, 7vw, 6rem);
+    letter-spacing: -0.07em;
+    line-height: 0.92;
+  }
+
+  .collector-cta p:not(.eyebrow) {
+    max-width: 34rem;
+    margin-bottom: 2rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 700px) {
+    .products-hero__bottom {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .products-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

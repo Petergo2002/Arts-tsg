@@ -1,0 +1,643 @@
+---
+const frameCount = 145;
+const framePath = "/pokemon/charizardgreenscreen-transparent";
+const upscaledFramePath = "/pokemon/charizardgreenscreen-upscaled";
+const firstFrame = `${framePath}/ezgif-frame-001.webp`;
+---
+
+<section
+  class="charizard-hero"
+  data-charizard-hero
+  data-frame-count={frameCount}
+  data-frame-path={framePath}
+  data-upscaled-frame-path={upscaledFramePath}
+  aria-label="Scrollstyrd animation med Charizard"
+>
+  <div class="charizard-hero__sticky">
+    <div class="charizard-hero__intro">
+      <p class="charizard-hero__eyebrow">Charizard / Eldtyp</p>
+      <h1>Möt elden<br />som aldrig falnar.</h1>
+      <p class="charizard-hero__lead">
+        Följ varje bildruta och se en ikon samla kraft, ta sikte och släppa
+        loss sin fulla styrka.
+      </p>
+      <a class="charizard-hero__cta" href="/products">
+        Utforska kollektionen <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <canvas
+      class="charizard-hero__canvas"
+      width="1280"
+      height="720"
+      role="img"
+      aria-label="Charizard sprutar eld när sidan rullas"
+    >
+      <img
+        src={firstFrame}
+        alt="Charizard med utbredda vingar"
+      />
+    </canvas>
+
+    <div class="charizard-hero__stories" aria-live="polite">
+      <article class="charizard-hero__story is-active" data-story>
+        <p class="charizard-hero__story-index">01 / 03</p>
+        <h2>En legend tar form.</h2>
+        <p>
+          Charizard kliver fram med full kontroll. Varje rörelse avslöjar
+          kraften som väntar under ytan.
+        </p>
+      </article>
+      <article class="charizard-hero__story" data-story aria-hidden="true">
+        <p class="charizard-hero__story-index">02 / 03</p>
+        <h2>Hetta blir till kraft.</h2>
+        <p>
+          Positionen öppnas och lågorna växer. Fortsätt nedåt och driv
+          sekvensen mot sin kulmen.
+        </p>
+      </article>
+      <article class="charizard-hero__story" data-story aria-hidden="true">
+        <p class="charizard-hero__story-index">03 / 03</p>
+        <h2>Släpp loss elden.</h2>
+        <p>
+          De sista bildrutorna förvandlar lagrad energi till full kraft. När
+          attacken träffar fortsätter resan in i kollektionen.
+        </p>
+      </article>
+    </div>
+
+    <div class="charizard-hero__scroll-cue" aria-hidden="true">
+      <span>Rulla för att tända</span>
+      <span class="charizard-hero__progress">
+        <span data-scroll-progress></span>
+      </span>
+    </div>
+
+    <div class="charizard-hero__loader" data-frame-loader aria-live="polite">
+      <span data-loader-text>Förbereder animationen 0%</span>
+      <span class="charizard-hero__loader-track" aria-hidden="true">
+        <span data-loader-progress></span>
+      </span>
+    </div>
+
+    <p class="charizard-hero__error" data-frame-error hidden>
+      Animationen kunde inte laddas.
+    </p>
+  </div>
+</section>
+
+<script>
+  const clamp = (value: number, minimum: number, maximum: number) =>
+    Math.min(Math.max(value, minimum), maximum);
+
+  document
+    .querySelectorAll<HTMLElement>("[data-charizard-hero]")
+    .forEach((section) => {
+      const canvas =
+        section.querySelector<HTMLCanvasElement>(".charizard-hero__canvas");
+      const context = canvas?.getContext("2d");
+      const loader =
+        section.querySelector<HTMLElement>("[data-frame-loader]");
+      const loaderText =
+        section.querySelector<HTMLElement>("[data-loader-text]");
+      const loaderProgress =
+        section.querySelector<HTMLElement>("[data-loader-progress]");
+      const scrollProgress =
+        section.querySelector<HTMLElement>("[data-scroll-progress]");
+      const errorMessage =
+        section.querySelector<HTMLElement>("[data-frame-error]");
+      const stories = Array.from(
+        section.querySelectorAll<HTMLElement>("[data-story]"),
+      );
+      const frameCount = Number(section.dataset.frameCount);
+      const standardFramePath = section.dataset.framePath;
+      const upscaledFramePath = section.dataset.upscaledFramePath;
+      const useUpscaledFrames =
+        window.matchMedia("(min-width: 901px)").matches;
+      const framePath =
+        useUpscaledFrames && upscaledFramePath
+          ? upscaledFramePath
+          : standardFramePath;
+
+      if (!canvas || !context || !frameCount || !framePath) return;
+
+      const frames: Array<HTMLImageElement | undefined> = new Array(frameCount);
+      let loadedFrames = 0;
+      let failedFrames = 0;
+      let requestedFrame = 0;
+      let drawnFrame = -1;
+      let activeStory = 0;
+      let ticking = false;
+
+      const getFrameUrl = (index: number) =>
+        `${framePath}/ezgif-frame-${String(index + 1).padStart(3, "0")}.webp`;
+
+      const resizeCanvas = () => {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, canvas.clientWidth);
+        const height = Math.max(1, canvas.clientHeight);
+        const nextWidth = Math.round(width * pixelRatio);
+        const nextHeight = Math.round(height * pixelRatio);
+
+        if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+          canvas.width = nextWidth;
+          canvas.height = nextHeight;
+          drawnFrame = -1;
+        }
+      };
+
+      const drawFrame = (index: number) => {
+        const image = frames[index];
+        if (!image?.complete || image.naturalWidth === 0) return false;
+
+        const canvasRatio = canvas.width / canvas.height;
+        const imageRatio = image.naturalWidth / image.naturalHeight;
+        const mobile = canvas.clientWidth < 760;
+        const zoom = mobile ? 1.32 : 1.04;
+        let drawWidth = canvas.width;
+        let drawHeight = canvas.height;
+
+        if (imageRatio > canvasRatio) {
+          drawHeight = drawWidth / imageRatio;
+        } else {
+          drawWidth = drawHeight * imageRatio;
+        }
+
+        drawWidth *= zoom;
+        drawHeight *= zoom;
+
+        const offsetX = (canvas.width - drawWidth) / 2;
+        const offsetY =
+          (canvas.height - drawHeight) / 2 +
+          (mobile ? canvas.height * 0.08 : canvas.height * 0.055);
+
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+        drawnFrame = index;
+        return true;
+      };
+
+      const drawClosestLoadedFrame = (targetIndex: number) => {
+        if (drawFrame(targetIndex)) return;
+
+        for (let distance = 1; distance < frameCount; distance += 1) {
+          const previous = targetIndex - distance;
+          const next = targetIndex + distance;
+
+          if (previous >= 0 && drawFrame(previous)) return;
+          if (next < frameCount && drawFrame(next)) return;
+        }
+      };
+
+      const setActiveStory = (nextStory: number) => {
+        if (nextStory === activeStory) return;
+        activeStory = nextStory;
+
+        stories.forEach((story, index) => {
+          const active = index === nextStory;
+          story.classList.toggle("is-active", active);
+          story.setAttribute("aria-hidden", String(!active));
+        });
+      };
+
+      const updateFromScroll = () => {
+        resizeCanvas();
+
+        const rect = section.getBoundingClientRect();
+        const scrollDistance = Math.max(
+          1,
+          section.offsetHeight - window.innerHeight,
+        );
+        const progress = clamp(-rect.top / scrollDistance, 0, 1);
+        const nextFrame = Math.round(progress * (frameCount - 1));
+        const nextStory = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
+
+        requestedFrame = nextFrame;
+        if (nextFrame !== drawnFrame) drawClosestLoadedFrame(nextFrame);
+        setActiveStory(nextStory);
+        if (scrollProgress) {
+          scrollProgress.style.transform = `scaleX(${progress})`;
+        }
+
+        ticking = false;
+      };
+
+      const requestScrollUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateFromScroll);
+      };
+
+      const updateLoadingStatus = () => {
+        const completed = loadedFrames + failedFrames;
+        const percent = Math.round((completed / frameCount) * 100);
+
+        if (loaderText) {
+          loaderText.textContent = `Förbereder animationen ${percent}%`;
+        }
+        if (loaderProgress) loaderProgress.style.width = `${percent}%`;
+
+        if (completed === frameCount) {
+          loader?.setAttribute("hidden", "");
+          if (failedFrames === frameCount) {
+            errorMessage?.removeAttribute("hidden");
+          }
+        }
+      };
+
+      const loadFrame = (index: number) => {
+        const image = new Image();
+        image.decoding = "async";
+
+        image.addEventListener(
+          "load",
+          () => {
+            frames[index] = image;
+            loadedFrames += 1;
+            updateLoadingStatus();
+
+            if (index === requestedFrame || drawnFrame === -1) {
+              requestScrollUpdate();
+            }
+          },
+          { once: true },
+        );
+
+        image.addEventListener(
+          "error",
+          () => {
+            failedFrames += 1;
+            updateLoadingStatus();
+          },
+          { once: true },
+        );
+
+        image.src = getFrameUrl(index);
+      };
+
+      resizeCanvas();
+      loadFrame(0);
+
+      const loadRemainingFrames = () => {
+        for (let index = 1; index < frameCount; index += 1) {
+          loadFrame(index);
+        }
+      };
+
+      const requestIdle = Reflect.get(
+        window,
+        "requestIdleCallback",
+      ) as
+        | ((callback: () => void, options?: { timeout: number }) => number)
+        | undefined;
+
+      if (typeof requestIdle === "function") {
+        requestIdle(loadRemainingFrames, { timeout: 700 });
+      } else {
+        globalThis.setTimeout(loadRemainingFrames, 80);
+      }
+
+      window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+      window.addEventListener("resize", requestScrollUpdate);
+      requestScrollUpdate();
+    });
+</script>
+
+<style>
+  .charizard-hero {
+    --hero-bg: #7f3b0e;
+    position: relative;
+    height: 760vh;
+    min-height: 900px;
+    background: var(--hero-bg);
+  }
+
+  .charizard-hero__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 620px;
+    overflow: hidden;
+    background: var(--hero-bg);
+    isolation: isolate;
+  }
+
+  .charizard-hero__sticky::before {
+    content: "CHARIZARD";
+    position: absolute;
+    left: 50%;
+    bottom: -0.16em;
+    z-index: -1;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.045);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(7rem, 18vw, 18rem);
+    font-weight: 700;
+    letter-spacing: -0.08em;
+    line-height: 0.8;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .charizard-hero__intro {
+    position: absolute;
+    top: clamp(6.5rem, 12vh, 9rem);
+    left: clamp(1.5rem, 6vw, 6rem);
+    z-index: 3;
+    width: min(35rem, calc(100% - 3rem));
+  }
+
+  .charizard-hero__eyebrow,
+  .charizard-hero__story-index {
+    margin: 0 0 0.85rem;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .charizard-hero__intro h1 {
+    max-width: 9em;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(2.9rem, 5.5vw, 5.8rem);
+    letter-spacing: -0.065em;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  .charizard-hero__lead {
+    max-width: 32rem;
+    margin: 1.25rem 0 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+    line-height: 1.65;
+  }
+
+  .charizard-hero__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1.6rem;
+    padding: 0.9rem 1.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.83rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .charizard-hero__cta:hover {
+    color: #2a1206;
+    background: #fff;
+    transform: translateY(-2px);
+  }
+
+  .charizard-hero__cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  .charizard-hero__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .charizard-hero__stories {
+    position: absolute;
+    right: clamp(1.5rem, 6vw, 6rem);
+    bottom: clamp(2rem, 7vh, 5rem);
+    z-index: 3;
+    width: min(23rem, calc(100% - 3rem));
+    min-height: 10rem;
+  }
+
+  .charizard-hero__story {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 320ms ease,
+      transform 320ms ease;
+    pointer-events: none;
+  }
+
+  .charizard-hero__story.is-active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .charizard-hero__story h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.5rem, 2.5vw, 2.35rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .charizard-hero__story > p:last-child {
+    margin: 1rem 0 0;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .charizard-hero__scroll-cue {
+    position: absolute;
+    left: clamp(1.5rem, 6vw, 6rem);
+    bottom: clamp(2rem, 5vh, 3.5rem);
+    z-index: 3;
+    display: grid;
+    gap: 0.65rem;
+    width: min(13rem, calc(100% - 3rem));
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .charizard-hero__progress,
+  .charizard-hero__loader-track {
+    height: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .charizard-hero__progress > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .charizard-hero__loader,
+  .charizard-hero__error {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 5;
+    width: min(18rem, calc(100% - 3rem));
+    margin: 0;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .charizard-hero__loader[hidden],
+  .charizard-hero__error[hidden] {
+    display: none;
+  }
+
+  .charizard-hero__loader-track {
+    display: block;
+    margin-top: 0.65rem;
+  }
+
+  .charizard-hero__loader-track > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #fff;
+    transition: width 160ms ease-out;
+  }
+
+  @media (max-width: 900px) {
+    .charizard-hero {
+      height: 560vh;
+    }
+
+    .charizard-hero__intro {
+      top: 6.25rem;
+      left: 1.25rem;
+      width: calc(100% - 2.5rem);
+      text-align: center;
+    }
+
+    .charizard-hero__intro h1 {
+      max-width: 8.5em;
+      margin-inline: auto;
+      font-size: clamp(2.65rem, 11vw, 4.5rem);
+    }
+
+    .charizard-hero__lead {
+      max-width: 28rem;
+      margin-inline: auto;
+    }
+
+    .charizard-hero__stories {
+      right: 1.25rem;
+      bottom: 4.7rem;
+      left: 1.25rem;
+      width: auto;
+      min-height: 8.5rem;
+      text-align: center;
+    }
+
+    .charizard-hero__story > p:last-child {
+      max-width: 30rem;
+      margin-inline: auto;
+    }
+
+    .charizard-hero__scroll-cue {
+      right: 1.25rem;
+      bottom: 1.5rem;
+      left: 1.25rem;
+      width: auto;
+      text-align: center;
+    }
+
+    .charizard-hero__sticky:has(.charizard-hero__loader:not([hidden]))
+      .charizard-hero__scroll-cue {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .charizard-hero__lead {
+      display: none;
+    }
+
+    .charizard-hero__cta {
+      margin-top: 1.1rem;
+    }
+
+    .charizard-hero__stories {
+      min-height: 7.8rem;
+    }
+
+    .charizard-hero__story > p:last-child {
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media (max-height: 700px) {
+    .charizard-hero__sticky {
+      height: 100dvh;
+      min-height: 0;
+    }
+
+    .charizard-hero__intro {
+      top: max(5.25rem, calc(env(safe-area-inset-top) + 4.75rem));
+    }
+
+    .charizard-hero__intro h1 {
+      font-size: clamp(2.15rem, 10vw, 3.2rem);
+    }
+
+    .charizard-hero__cta {
+      min-height: 44px;
+      margin-top: 0.8rem;
+      padding-block: 0.65rem;
+    }
+
+    .charizard-hero__stories {
+      bottom: 3.1rem;
+      min-height: 6.8rem;
+    }
+
+    .charizard-hero__story > p:last-child {
+      margin-top: 0.65rem;
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+
+    .charizard-hero__scroll-cue {
+      bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+
+    .charizard-hero__loader,
+    .charizard-hero__error {
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .charizard-hero {
+      height: 100vh;
+    }
+
+    .charizard-hero__story {
+      transition: none;
+    }
+  }
+</style>

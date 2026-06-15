@@ -1,0 +1,335 @@
+---
+interface Props {
+  frameCount: number;
+  framePath: string;
+  framePrefix?: string;
+  frameExtension?: string;
+  scrollDistanceVh?: number;
+  zoom?: number;
+  backgroundColor?: string;
+  ariaLabel?: string;
+}
+
+const {
+  frameCount,
+  framePath,
+  framePrefix = "ezgif-frame-",
+  frameExtension = ".jpg",
+  scrollDistanceVh = 520,
+  zoom = 1,
+  backgroundColor = "#080808",
+  ariaLabel = "Scroll-controlled Charizard animation",
+} = Astro.props;
+
+const firstFrame = `${framePath}/${framePrefix}001${frameExtension}`;
+---
+
+<section
+  class="frame-sequence"
+  data-frame-sequence
+  data-frame-count={frameCount}
+  data-frame-path={framePath}
+  data-frame-prefix={framePrefix}
+  data-frame-extension={frameExtension}
+  data-frame-zoom={zoom}
+  data-frame-background={backgroundColor}
+  style={`--sequence-scroll-distance: ${scrollDistanceVh}vh; --sequence-background: ${backgroundColor}`}
+  aria-label={ariaLabel}
+>
+  <div class="frame-sequence__sticky">
+    <canvas
+      class="frame-sequence__canvas"
+      width="1280"
+      height="720"
+      role="img"
+      aria-label={ariaLabel}
+    >
+      <img src={firstFrame} alt={ariaLabel} />
+    </canvas>
+
+    <div class="frame-sequence__status" data-frame-status aria-live="polite">
+      <span data-frame-status-text>Loading animation 0%</span>
+      <span class="frame-sequence__progress" aria-hidden="true">
+        <span data-frame-progress></span>
+      </span>
+    </div>
+
+    <p class="frame-sequence__error" data-frame-error hidden>
+      The animation could not be loaded.
+    </p>
+  </div>
+</section>
+
+<script>
+  const clamp = (value: number, min: number, max: number) =>
+    Math.min(Math.max(value, min), max);
+
+  document
+    .querySelectorAll<HTMLElement>("[data-frame-sequence]")
+    .forEach((section) => {
+      const canvas =
+        section.querySelector<HTMLCanvasElement>(".frame-sequence__canvas");
+      const context = canvas?.getContext("2d");
+      const status = section.querySelector<HTMLElement>("[data-frame-status]");
+      const statusText = section.querySelector<HTMLElement>(
+        "[data-frame-status-text]",
+      );
+      const progressBar =
+        section.querySelector<HTMLElement>("[data-frame-progress]");
+      const errorMessage =
+        section.querySelector<HTMLElement>("[data-frame-error]");
+      const frameCount = Number(section.dataset.frameCount);
+      const framePath = section.dataset.framePath;
+      const framePrefix = section.dataset.framePrefix;
+      const frameExtension = section.dataset.frameExtension;
+      const frameZoom = Math.max(1, Number(section.dataset.frameZoom) || 1);
+
+      if (
+        !canvas ||
+        !context ||
+        !frameCount ||
+        !framePath ||
+        !framePrefix ||
+        !frameExtension
+      ) {
+        return;
+      }
+
+      const frames: Array<HTMLImageElement | undefined> = new Array(frameCount);
+      let loadedFrames = 0;
+      let failedFrames = 0;
+      let requestedFrame = 0;
+      let drawnFrame = -1;
+      let scrollTicking = false;
+
+      const getFrameUrl = (index: number) => {
+        const frameNumber = String(index + 1).padStart(3, "0");
+        return `${framePath}/${framePrefix}${frameNumber}${frameExtension}`;
+      };
+
+      const resizeCanvas = () => {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const displayWidth = Math.max(1, canvas.clientWidth);
+        const displayHeight = Math.max(1, canvas.clientHeight);
+        const nextWidth = Math.round(displayWidth * pixelRatio);
+        const nextHeight = Math.round(displayHeight * pixelRatio);
+
+        if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+          canvas.width = nextWidth;
+          canvas.height = nextHeight;
+          drawnFrame = -1;
+        }
+      };
+
+      const drawFrame = (index: number) => {
+        const image = frames[index];
+
+        if (!image?.complete || image.naturalWidth === 0) {
+          return false;
+        }
+
+        const canvasRatio = canvas.width / canvas.height;
+        const imageRatio = image.naturalWidth / image.naturalHeight;
+        let drawWidth = canvas.width;
+        let drawHeight = canvas.height;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        if (imageRatio > canvasRatio) {
+          drawHeight = drawWidth / imageRatio;
+        } else {
+          drawWidth = drawHeight * imageRatio;
+        }
+
+        drawWidth *= frameZoom;
+        drawHeight *= frameZoom;
+        offsetX = (canvas.width - drawWidth) / 2;
+        offsetY = (canvas.height - drawHeight) / 2;
+
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+        drawnFrame = index;
+        return true;
+      };
+
+      const drawClosestLoadedFrame = (targetIndex: number) => {
+        if (drawFrame(targetIndex)) return;
+
+        for (let distance = 1; distance < frameCount; distance += 1) {
+          const previous = targetIndex - distance;
+          const next = targetIndex + distance;
+
+          if (previous >= 0 && drawFrame(previous)) return;
+          if (next < frameCount && drawFrame(next)) return;
+        }
+      };
+
+      const updateFrameFromScroll = () => {
+        resizeCanvas();
+
+        const rect = section.getBoundingClientRect();
+        const scrollableDistance = Math.max(
+          1,
+          section.offsetHeight - window.innerHeight,
+        );
+        const progress = clamp(-rect.top / scrollableDistance, 0, 1);
+        const nextFrame = Math.round(progress * (frameCount - 1));
+
+        requestedFrame = nextFrame;
+        if (nextFrame !== drawnFrame) {
+          drawClosestLoadedFrame(nextFrame);
+        }
+
+        scrollTicking = false;
+      };
+
+      const requestScrollUpdate = () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        window.requestAnimationFrame(updateFrameFromScroll);
+      };
+
+      const updateLoadingStatus = () => {
+        const completedFrames = loadedFrames + failedFrames;
+        const percent = Math.round((completedFrames / frameCount) * 100);
+
+        if (statusText) statusText.textContent = `Loading animation ${percent}%`;
+        if (progressBar) progressBar.style.width = `${percent}%`;
+
+        if (completedFrames === frameCount) {
+          status?.setAttribute("hidden", "");
+
+          if (failedFrames === frameCount) {
+            errorMessage?.removeAttribute("hidden");
+          }
+        }
+      };
+
+      const loadFrame = (index: number) => {
+        const image = new Image();
+        image.decoding = "async";
+
+        image.addEventListener(
+          "load",
+          () => {
+            frames[index] = image;
+            loadedFrames += 1;
+            updateLoadingStatus();
+
+            if (index === requestedFrame || drawnFrame === -1) {
+              requestScrollUpdate();
+            }
+          },
+          { once: true },
+        );
+
+        image.addEventListener(
+          "error",
+          () => {
+            failedFrames += 1;
+            updateLoadingStatus();
+          },
+          { once: true },
+        );
+
+        image.src = getFrameUrl(index);
+      };
+
+      resizeCanvas();
+      loadFrame(0);
+
+      const loadRemainingFrames = () => {
+        for (let index = 1; index < frameCount; index += 1) {
+          loadFrame(index);
+        }
+      };
+
+      const requestIdle = Reflect.get(
+        window,
+        "requestIdleCallback",
+      ) as
+        | ((callback: () => void, options?: { timeout: number }) => number)
+        | undefined;
+
+      if (typeof requestIdle === "function") {
+        requestIdle(loadRemainingFrames, { timeout: 800 });
+      } else {
+        globalThis.setTimeout(loadRemainingFrames, 100);
+      }
+
+      window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+      window.addEventListener("resize", requestScrollUpdate);
+      requestScrollUpdate();
+    });
+</script>
+
+<style>
+  .frame-sequence {
+    position: relative;
+    height: calc(100vh + var(--sequence-scroll-distance));
+    min-height: 700px;
+    background: var(--sequence-background);
+  }
+
+  .frame-sequence__sticky {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--sequence-background);
+  }
+
+  .frame-sequence__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .frame-sequence__status,
+  .frame-sequence__error {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(1.5rem, 4vw, 3rem);
+    z-index: 2;
+    width: min(18rem, calc(100% - 3rem));
+    margin: 0;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .frame-sequence__status[hidden],
+  .frame-sequence__error[hidden] {
+    display: none;
+  }
+
+  .frame-sequence__progress {
+    display: block;
+    height: 2px;
+    margin-top: 0.75rem;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .frame-sequence__progress > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--color-primary);
+    transition: width 160ms ease-out;
+  }
+
+  .frame-sequence__error {
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame-sequence {
+      height: 100vh;
+    }
+  }
+</style>

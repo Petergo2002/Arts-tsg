@@ -1,0 +1,470 @@
+---
+import AddToCartForm from "../../components/AddToCartForm.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  fallbackProducts,
+  getFallbackProduct,
+} from "../../lib/catalog";
+import { formatMoney } from "../../lib/format";
+import {
+  getProductByHandle,
+  ShopifyConfigError,
+  type Product,
+} from "../../lib/shopify";
+
+const { handle } = Astro.params;
+
+if (!handle) {
+  return Astro.redirect("/products");
+}
+
+let product: Product | null = null;
+let errorMessage: string | null = null;
+let storeReady = true;
+
+try {
+  product = await getProductByHandle(handle);
+} catch (error) {
+  if (error instanceof ShopifyConfigError) {
+    product = getFallbackProduct(handle);
+    storeReady = false;
+  } else {
+    console.error(`Kunde inte läsa in produkten "${handle}":`, error);
+    errorMessage = "Kortet kunde inte hämtas just nu. Försök igen om en stund.";
+  }
+}
+
+if (!product && !errorMessage) {
+  Astro.response.status = 404;
+}
+
+const relatedProducts = product
+  ? fallbackProducts.filter((item) => item.handle !== product?.handle).slice(0, 2)
+  : [];
+---
+
+<BaseLayout
+  title={product ? product.title : "Kortet hittades inte"}
+  description={product?.description}
+>
+  {
+    errorMessage ? (
+      <section class="product-state page-shell">
+        <div class="empty-state" role="alert">
+          <span class="empty-state__icon" aria-hidden="true">!</span>
+          <h1>Kortet är inte tillgängligt.</h1>
+          <p>{errorMessage}</p>
+          <a class="button" href="/products">Till alla kort</a>
+        </div>
+      </section>
+    ) : product ? (
+      <>
+        <article class="product-detail page-shell">
+          <div class="product-gallery">
+            <p class="product-gallery__label">Utvalt av Arts Tcg</p>
+            <div class="product-gallery__halo" aria-hidden="true"></div>
+            {product.featuredImage ? (
+              <img
+                src={product.featuredImage.url}
+                alt={product.featuredImage.altText || product.title}
+                width={product.featuredImage.width || 900}
+                height={product.featuredImage.height || 900}
+              />
+            ) : (
+              <span class="product-gallery__placeholder">Arts Tcg</span>
+            )}
+            <p class="product-gallery__edition">PK / 2026</p>
+          </div>
+
+          <div class="product-info">
+            <nav class="breadcrumbs" aria-label="Brödsmulor">
+              <a href="/">Hem</a>
+              <span>/</span>
+              <a href="/products">Kort</a>
+              <span>/</span>
+              <span>{product.title}</span>
+            </nav>
+
+            <p class="eyebrow">Samlarkort</p>
+            <h1>{product.title}</h1>
+            <p class="product-price">
+              {formatMoney(product.priceRange.minVariantPrice)}
+            </p>
+            <p class="product-description">
+              {product.description || "Ett noggrant utvalt kort för samlingen."}
+            </p>
+
+            <div class="product-highlights">
+              <div>
+                <span aria-hidden="true">◇</span>
+                <p><strong>Noggrant utvalt</strong>Kontrollerat innan publicering</p>
+              </div>
+              <div>
+                <span aria-hidden="true">↗</span>
+                <p><strong>Spårbar leverans</strong>Trygg hantering hela vägen</p>
+              </div>
+            </div>
+
+            <AddToCartForm
+              variants={product.variants.nodes}
+              enabled={storeReady}
+            />
+
+            <div class="product-accordions">
+              <details open>
+                <summary>Om kortet <span>+</span></summary>
+                <p>
+                  Bilder och beskrivning visar kortets helhetsintryck. Exakt
+                  variant och skick framgår i valet ovan.
+                </p>
+              </details>
+              <details>
+                <summary>Leverans & retur <span>+</span></summary>
+                <p>
+                  Kort packas skyddat och skickas spårbart. Kontakta oss inom
+                  14 dagar om du behöver hjälp med ditt köp.
+                </p>
+              </details>
+            </div>
+          </div>
+        </article>
+
+        <section class="product-story">
+          <div class="product-story__inner" data-reveal>
+            <div>
+              <p class="eyebrow">Arts Tcgs urval</p>
+              <h2>Mer än ett kort. En del av berättelsen.</h2>
+            </div>
+            <p>
+              Vi väljer kort som skapar en omedelbar känsla, oavsett om du
+              samlar för nostalgin, illustrationen eller jakten på nästa
+              favorit. Presentationen ska göra valet enkelt och kännas lika
+              genomtänkt som själva samlingen.
+            </p>
+          </div>
+        </section>
+
+        <section class="related page-shell">
+          <div class="related__header" data-reveal>
+            <div>
+              <p class="eyebrow">Fortsätt upptäcka</p>
+              <h2>Fler utvalda kort</h2>
+            </div>
+            <a href="/products">Se alla kort →</a>
+          </div>
+          <div class="related__grid">
+            {relatedProducts.map((item, index) => (
+              <ProductCard product={item} index={index + 1} />
+            ))}
+          </div>
+        </section>
+      </>
+    ) : (
+      <section class="product-state page-shell">
+        <div class="empty-state">
+          <span class="empty-state__icon" aria-hidden="true">?</span>
+          <h1>Vi hittar inte det kortet.</h1>
+          <p>Det kan ha flyttats, sålts eller fått ett nytt namn.</p>
+          <a class="button" href="/products">Utforska sortimentet</a>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .product-state {
+    padding-block: 11rem 6rem;
+  }
+
+  .product-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(22rem, 0.72fr);
+    gap: clamp(3rem, 7vw, 8rem);
+    padding-top: clamp(7.5rem, 11vw, 10rem);
+    padding-bottom: clamp(5rem, 10vw, 9rem);
+  }
+
+  .product-gallery {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    align-self: start;
+    height: min(72vh, 48rem);
+    min-height: 38rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(151, 78, 211, 0.2), transparent 36%),
+      #151116;
+    isolation: isolate;
+  }
+
+  .product-gallery__halo {
+    position: absolute;
+    z-index: -1;
+    width: 52%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4rem rgba(255, 255, 255, 0.018),
+      0 0 0 8rem rgba(255, 255, 255, 0.012);
+  }
+
+  .product-gallery img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(74%, 35rem);
+    height: 74%;
+    object-fit: contain;
+    filter: drop-shadow(0 35px 38px rgba(0, 0, 0, 0.5));
+    animation: product-float 5s ease-in-out infinite;
+  }
+
+  @keyframes product-float {
+    0%, 100% { transform: translate(-50%, -50%) rotate(-0.6deg); }
+    50% { transform: translate(-50%, calc(-50% - 10px)) rotate(0.6deg); }
+  }
+
+  .product-gallery__label,
+  .product-gallery__edition {
+    position: absolute;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .product-gallery__label {
+    top: 1.5rem;
+    left: 1.5rem;
+  }
+
+  .product-gallery__edition {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+
+  .product-gallery__placeholder {
+    color: rgba(255, 255, 255, 0.1);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+  }
+
+  .product-info {
+    align-self: center;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+    color: #666;
+    font-size: 0.72rem;
+  }
+
+  .breadcrumbs a {
+    text-decoration: none;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--color-primary);
+  }
+
+  .product-info h1 {
+    max-width: 8em;
+    margin-bottom: 1.1rem;
+    font-size: clamp(3.2rem, 6vw, 6rem);
+    letter-spacing: -0.075em;
+    line-height: 0.92;
+  }
+
+  .product-price {
+    margin-bottom: 1.8rem;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .product-description {
+    max-width: 35rem;
+    margin-bottom: 2rem;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .product-highlights {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--color-border);
+  }
+
+  .product-highlights > div {
+    display: flex;
+    gap: 0.8rem;
+  }
+
+  .product-highlights > div > span {
+    color: var(--color-primary);
+  }
+
+  .product-highlights p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.72rem;
+    line-height: 1.55;
+  }
+
+  .product-highlights strong {
+    display: block;
+    margin-bottom: 0.1rem;
+    color: #fff;
+    font-size: 0.78rem;
+  }
+
+  .product-accordions {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .product-accordions details {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .product-accordions summary {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.15rem 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .product-accordions summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-accordions details[open] summary span {
+    transform: rotate(45deg);
+  }
+
+  .product-accordions summary span {
+    color: var(--color-primary);
+    transition: transform 180ms ease;
+  }
+
+  .product-accordions details p {
+    max-width: 33rem;
+    padding-bottom: 1.2rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    line-height: 1.65;
+  }
+
+  .product-story {
+    padding: clamp(5rem, 10vw, 9rem) var(--page-padding);
+    border-block: 1px solid var(--color-border);
+    background: #111;
+  }
+
+  .product-story__inner {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: end;
+    gap: clamp(3rem, 7vw, 8rem);
+    width: min(100%, var(--page-width));
+    margin-inline: auto;
+  }
+
+  .product-story h2 {
+    max-width: 10em;
+    margin: 0;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    letter-spacing: -0.07em;
+    line-height: 0.94;
+  }
+
+  .product-story__inner > p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.8;
+  }
+
+  .related {
+    padding-block: clamp(5rem, 10vw, 9rem);
+  }
+
+  .related__header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .related__header h2 {
+    margin: 0;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    letter-spacing: -0.065em;
+  }
+
+  .related__header > a {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .product-detail {
+      grid-template-columns: 1fr;
+    }
+
+    .product-gallery {
+      position: relative;
+      top: auto;
+      height: 38rem;
+      min-height: 0;
+    }
+
+    .product-story__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .product-gallery {
+      height: 30rem;
+    }
+
+    .product-highlights,
+    .related__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .related__header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>

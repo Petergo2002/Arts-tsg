@@ -1,0 +1,255 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { fallbackCollections } from "../../lib/catalog";
+import {
+  getCollections,
+  ShopifyConfigError,
+  type Collection,
+} from "../../lib/shopify";
+
+let collections: Collection[] = [];
+let errorMessage: string | null = null;
+
+try {
+  collections = await getCollections();
+} catch (error) {
+  if (error instanceof ShopifyConfigError) {
+    collections = fallbackCollections;
+  } else {
+    console.error("Kunde inte läsa in kollektioner:", error);
+    errorMessage = "Kollektionerna kunde inte hämtas just nu.";
+  }
+}
+---
+
+<BaseLayout
+  title="Kollektioner"
+  description="Utforska Arts Tcgs kurerade Pokémonkollektioner efter uttryck, typ och samlarkänsla."
+>
+  <section class="page-hero collections-hero">
+    <div class="page-hero__inner">
+      <p class="eyebrow">Kurerade världar</p>
+      <h1>Samla efter känsla.</h1>
+      <p class="page-hero__lead">
+        Hitta din väg in i sortimentet genom karaktär, energi och uttryck.
+        Kollektionerna är skapade för att göra upptäckten enklare.
+      </p>
+    </div>
+  </section>
+
+  <section class="collections page-shell">
+    {
+      errorMessage ? (
+        <div class="empty-state" role="alert">
+          <span class="empty-state__icon" aria-hidden="true">!</span>
+          <h2>Kollektionerna vilar.</h2>
+          <p>{errorMessage}</p>
+          <a class="button" href="/products">Se alla kort</a>
+        </div>
+      ) : collections.length === 0 ? (
+        <div class="empty-state">
+          <span class="empty-state__icon" aria-hidden="true">○</span>
+          <h2>Snart finns det mer att upptäcka.</h2>
+          <p>Vi arbetar på nästa kollektion.</p>
+        </div>
+      ) : (
+        <div class="collections-grid">
+          {collections.map((collection, index) => (
+            <a class="collection-card" href="/products" data-reveal>
+              <div class="collection-card__visual">
+                <span class="collection-card__index">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                {collection.image ? (
+                  <img
+                    src={collection.image.url}
+                    alt={collection.image.altText || collection.title}
+                    width={collection.image.width || 700}
+                    height={collection.image.height || 700}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span class="collection-card__placeholder">Arts Tcg</span>
+                )}
+              </div>
+              <div class="collection-card__content">
+                <div>
+                  <p>Arts Tcg-kollektion</p>
+                  <h2>{collection.title}</h2>
+                </div>
+                <span class="collection-card__arrow" aria-hidden="true">↗</span>
+                {collection.description && (
+                  <p class="collection-card__description">
+                    {collection.description}
+                  </p>
+                )}
+              </div>
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .collections {
+    padding-block: clamp(4rem, 8vw, 8rem);
+  }
+
+  .collections-grid {
+    display: grid;
+    width: min(100%, 74rem);
+    margin-inline: auto;
+    gap: clamp(3.5rem, 7vw, 6.5rem);
+  }
+
+  .collection-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(17rem, 0.85fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .collection-card:nth-child(even) .collection-card__visual {
+    order: 2;
+    background:
+      radial-gradient(circle, rgba(151, 78, 211, 0.32), transparent 42%),
+      #171019;
+  }
+
+  .collection-card__visual {
+    position: relative;
+    display: grid;
+    height: clamp(26rem, 42vw, 34rem);
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    place-items: center;
+    background:
+      radial-gradient(circle, rgba(208, 83, 21, 0.32), transparent 42%),
+      #1b110d;
+  }
+
+  .collection-card__visual::after {
+    content: "";
+    position: absolute;
+    width: 54%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4rem rgba(255, 255, 255, 0.015);
+  }
+
+  .collection-card__visual img {
+    z-index: 1;
+    width: min(72%, 25rem);
+    height: min(76%, 27rem);
+    object-fit: contain;
+    filter: drop-shadow(0 32px 35px rgba(0, 0, 0, 0.45));
+    transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .collection-card:hover img {
+    transform: scale(1.045) translateY(-8px);
+  }
+
+  .collection-card__index {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+  }
+
+  .collection-card__placeholder {
+    color: rgba(255, 255, 255, 0.1);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+  }
+
+  .collection-card__content {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .collection-card__content > div > p {
+    margin-bottom: 0.8rem;
+    color: var(--color-primary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .collection-card h2 {
+    max-width: 7em;
+    margin: 0;
+    font-size: clamp(2.75rem, 5vw, 5rem);
+    letter-spacing: -0.075em;
+    line-height: 0.9;
+  }
+
+  .collection-card__arrow {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    place-items: center;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .collection-card:hover .collection-card__arrow {
+    color: #0b0b0b;
+    background: var(--color-primary);
+    transform: rotate(8deg);
+  }
+
+  .collection-card__description {
+    grid-column: 1 / -1;
+    max-width: 30rem;
+    margin: 2rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 800px) {
+    .collections-grid {
+      gap: 4rem;
+    }
+
+    .collection-card {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .collection-card:nth-child(even) .collection-card__visual {
+      order: initial;
+    }
+
+    .collection-card__visual {
+      height: clamp(21rem, 98vw, 26rem);
+    }
+
+    .collection-card h2 {
+      font-size: clamp(2.6rem, 13vw, 4rem);
+    }
+
+    .collection-card__description {
+      margin-top: 1.5rem;
+    }
+  }
+</style>

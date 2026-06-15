@@ -1,0 +1,408 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Om oss"
+  description="Lär känna Arts Tcg, en svensk destination för noggrant utvalda Pokémonkort och tryggare samlande."
+>
+  <section class="about-hero">
+    <div class="about-hero__copy">
+      <p class="eyebrow">Vår berättelse</p>
+      <h1>Byggt av samlare, för samlare.</h1>
+      <p>
+        Arts Tcg började med en enkel tanke: det ska kännas lika bra att hitta
+        kortet som att äga det.
+      </p>
+    </div>
+    <div class="about-hero__visual" aria-hidden="true">
+      <span class="about-orbit about-orbit--one"></span>
+      <span class="about-orbit about-orbit--two"></span>
+      <img
+        src="/pokemon/charizardgreenscreen-upscaled/ezgif-frame-001.webp"
+        alt=""
+      />
+      <span class="about-hero__word">ARTS TCG</span>
+    </div>
+  </section>
+
+  <section class="about-manifesto page-shell">
+    <div data-reveal>
+      <p class="eyebrow">Varför vi finns</p>
+      <h2>Samlandet förtjänar mer omsorg.</h2>
+    </div>
+    <div class="about-manifesto__copy" data-reveal>
+      <p>
+        Det finns tusentals kort, utgåvor och skick att välja mellan. Vi tror
+        inte att lösningen är mer brus. Vi tror på ett tydligt urval, ärlig
+        presentation och en butik som hjälper dig att känna dig säker i varje
+        val.
+      </p>
+      <p>
+        Därför bygger vi Arts Tcg långsamt och medvetet. Varje detalj, från
+        bilderna till leveransen, ska respektera både kortet och personen som
+        samlar på det.
+      </p>
+    </div>
+  </section>
+
+  <section class="about-numbers">
+    <div class="page-shell about-numbers__grid" data-reveal>
+      <div>
+        <strong>100%</strong>
+        <span>fokus på samlarupplevelsen</span>
+      </div>
+      <div>
+        <strong>01</strong>
+        <span>tydligt urval framför tusen genvägar</span>
+      </div>
+      <div>
+        <strong>SE</strong>
+        <span>svensk service och kommunikation</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-values page-shell" id="trygghet">
+    <div class="about-values__header" data-reveal>
+      <p class="eyebrow">Så arbetar vi</p>
+      <h2>Tre principer. I varje kort.</h2>
+    </div>
+    <div class="about-values__grid">
+      <article data-reveal>
+        <span>01</span>
+        <h3>Urval före volym</h3>
+        <p>
+          Vi vill hellre presentera ett mindre antal kort riktigt bra än fylla
+          sidan med alternativ som saknar riktning.
+        </p>
+      </article>
+      <article data-reveal>
+        <span>02</span>
+        <h3>Tydlighet före hype</h3>
+        <p>
+          Pris, skick och förväntningar ska vara lätta att förstå. Ett tryggt
+          köp börjar med rak information.
+        </p>
+      </article>
+      <article data-reveal>
+        <span>03</span>
+        <h3>Relation före transaktion</h3>
+        <p>
+          Vi bygger för samlare som kommer tillbaka, frågar, lär sig och delar
+          passionen vidare.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="about-feature">
+    <div class="about-feature__visual" data-reveal>
+      <img src="/pokemon/meto.webp" alt="Mewtwo, en av Arts Tcgs utvalda ikoner" />
+    </div>
+    <div class="about-feature__copy" data-reveal>
+      <p class="eyebrow">Nästa kapitel</p>
+      <h2>En modern butik med gammal samlarglädje.</h2>
+      <p>
+        Vi utvecklar Arts Tcg tillsammans med communityn. Fler guider,
+        kollektioner och möjligheter att upptäcka rätt kort är på väg.
+      </p>
+      <a class="button" href="/products">Upptäck sortimentet <span>→</span></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    min-height: 100vh;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .about-hero__copy {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    padding: 9rem var(--page-padding) 5rem;
+  }
+
+  .about-hero__copy h1 {
+    max-width: 8em;
+    margin-bottom: 1.5rem;
+    font-size: clamp(3.6rem, 7.5vw, 7rem);
+    letter-spacing: -0.08em;
+    line-height: 0.9;
+  }
+
+  .about-hero__copy > p:last-child {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: clamp(1rem, 1.4vw, 1.18rem);
+    line-height: 1.75;
+  }
+
+  .about-hero__visual {
+    position: relative;
+    display: grid;
+    min-height: 45rem;
+    overflow: hidden;
+    border-left: 1px solid var(--color-border);
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(194, 82, 23, 0.42), transparent 34%),
+      #1b100b;
+    isolation: isolate;
+  }
+
+  .about-hero__visual img {
+    z-index: 2;
+    width: min(72%, 43rem);
+    filter: drop-shadow(0 40px 45px rgba(0, 0, 0, 0.45));
+  }
+
+  .about-orbit {
+    position: absolute;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+  }
+
+  .about-orbit--one {
+    width: 55%;
+    aspect-ratio: 1;
+  }
+
+  .about-orbit--two {
+    width: 78%;
+    aspect-ratio: 1;
+  }
+
+  .about-hero__word {
+    position: absolute;
+    bottom: -0.18em;
+    left: 50%;
+    z-index: 1;
+    color: rgba(255, 255, 255, 0.045);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(7rem, 15vw, 15rem);
+    font-weight: 700;
+    letter-spacing: -0.08em;
+    line-height: 1;
+    transform: translateX(-50%);
+  }
+
+  .about-manifesto {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr;
+    gap: clamp(3rem, 9vw, 10rem);
+    padding-block: clamp(6rem, 13vw, 12rem);
+  }
+
+  .about-manifesto h2 {
+    max-width: 9em;
+    margin: 0;
+    font-size: clamp(3rem, 6.5vw, 6rem);
+    letter-spacing: -0.075em;
+    line-height: 0.93;
+  }
+
+  .about-manifesto__copy {
+    align-self: end;
+  }
+
+  .about-manifesto__copy p {
+    color: var(--color-text-muted);
+    line-height: 1.8;
+  }
+
+  .about-manifesto__copy p + p {
+    margin-top: 1.5rem;
+  }
+
+  .about-numbers {
+    padding-block: clamp(3rem, 6vw, 5rem);
+    border-block: 1px solid var(--color-border);
+    background: var(--color-primary);
+  }
+
+  .about-numbers__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    color: #0b0b0b;
+  }
+
+  .about-numbers__grid > div {
+    padding-inline: clamp(1rem, 4vw, 4rem);
+    border-right: 1px solid rgba(11, 11, 11, 0.2);
+  }
+
+  .about-numbers__grid > div:first-child {
+    padding-left: 0;
+  }
+
+  .about-numbers__grid > div:last-child {
+    border-right: 0;
+  }
+
+  .about-numbers strong {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    letter-spacing: -0.07em;
+    line-height: 1;
+  }
+
+  .about-numbers span {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .about-values {
+    padding-block: clamp(6rem, 12vw, 11rem);
+  }
+
+  .about-values__header {
+    max-width: 52rem;
+    margin-bottom: clamp(4rem, 8vw, 7rem);
+  }
+
+  .about-values__header h2 {
+    margin: 0;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: -0.075em;
+    line-height: 0.93;
+  }
+
+  .about-values__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about-values article {
+    min-height: 23rem;
+    padding: 2rem clamp(1.25rem, 3vw, 2.8rem);
+    border-right: 1px solid var(--color-border);
+  }
+
+  .about-values article:first-child {
+    padding-left: 0;
+  }
+
+  .about-values article:last-child {
+    border-right: 0;
+  }
+
+  .about-values article > span {
+    color: var(--color-primary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+  }
+
+  .about-values h3 {
+    margin: 7rem 0 1rem;
+    font-size: 1.65rem;
+    letter-spacing: -0.04em;
+  }
+
+  .about-values article p {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .about-feature {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 45rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about-feature__visual {
+    display: grid;
+    overflow: hidden;
+    place-items: center;
+    background:
+      radial-gradient(circle, rgba(151, 78, 211, 0.43), transparent 36%),
+      #171019;
+  }
+
+  .about-feature__visual img {
+    width: min(72%, 31rem);
+    filter: drop-shadow(0 35px 40px rgba(0, 0, 0, 0.5));
+  }
+
+  .about-feature__copy {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    padding: clamp(4rem, 9vw, 9rem) var(--page-padding);
+    background: #111;
+  }
+
+  .about-feature__copy h2 {
+    max-width: 9em;
+    margin-bottom: 1.4rem;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: -0.075em;
+    line-height: 0.93;
+  }
+
+  .about-feature__copy > p:not(.eyebrow) {
+    max-width: 33rem;
+    margin-bottom: 2rem;
+    color: var(--color-text-muted);
+    line-height: 1.75;
+  }
+
+  .about-feature__copy .button {
+    align-self: flex-start;
+  }
+
+  @media (max-width: 850px) {
+    .about-hero,
+    .about-manifesto,
+    .about-feature {
+      grid-template-columns: 1fr;
+    }
+
+    .about-hero__visual {
+      min-height: 38rem;
+      border-top: 1px solid var(--color-border);
+      border-left: 0;
+    }
+
+    .about-numbers__grid,
+    .about-values__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .about-numbers__grid > div,
+    .about-numbers__grid > div:first-child {
+      padding: 1.5rem 0;
+      border-right: 0;
+      border-bottom: 1px solid rgba(11, 11, 11, 0.2);
+    }
+
+    .about-values article,
+    .about-values article:first-child {
+      min-height: 0;
+      padding: 2rem 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .about-values h3 {
+      margin-top: 3rem;
+    }
+
+    .about-feature__visual {
+      min-height: 35rem;
+    }
+  }
+</style>

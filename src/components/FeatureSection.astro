@@ -1,0 +1,377 @@
+<section class="home-shop">
+  <div class="home-shop__inner">
+    <div class="home-shop__header" data-reveal>
+      <div>
+        <p class="eyebrow">Utvalda favoriter</p>
+        <h2>Börja med en ikon.</h2>
+      </div>
+      <div>
+        <p>
+          Två karaktärer. Två helt olika energier. Upptäck kort som valts för
+          sitt uttryck, sin historia och sin plats i samlingen.
+        </p>
+        <a class="text-link" href="/products">Se hela sortimentet <span>→</span></a>
+      </div>
+    </div>
+
+    <div class="home-shop__grid">
+      <a
+        class="feature-card feature-card--fire"
+        href="/products/eldstart-charizard"
+        data-reveal
+        data-pointer-motion
+        style="--reveal-delay: 80ms"
+      >
+        <span class="feature-card__number">01</span>
+        <img
+          src="/pokemon/charizardgreenscreen-upscaled/ezgif-frame-072.webp"
+          alt="Charizard"
+          loading="lazy"
+        />
+        <div class="feature-card__content">
+          <p>Eldtyp · Utvalt kort</p>
+          <h3>Charizard</h3>
+          <span>Upptäck kortet ↗</span>
+        </div>
+      </a>
+
+      <a
+        class="feature-card feature-card--psychic"
+        href="/products/psykraft-mewtwo"
+        data-reveal
+        data-pointer-motion
+        style="--reveal-delay: 160ms"
+      >
+        <span class="feature-card__number">02</span>
+        <img src="/pokemon/meto.webp" alt="Mewtwo" loading="lazy" />
+        <div class="feature-card__content">
+          <p>Psykisk typ · Utvalt kort</p>
+          <h3>Mewtwo</h3>
+          <span>Upptäck kortet ↗</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="home-values" data-reveal>
+      <div>
+        <span>01</span>
+        <h3>Noggrant utvalt</h3>
+        <p>Färre kort, högre kvalitet och en tydlig anledning bakom varje val.</p>
+      </div>
+      <div>
+        <span>02</span>
+        <h3>Tryggt presenterat</h3>
+        <p>Tydliga skickbeskrivningar, raka priser och inga onödiga överraskningar.</p>
+      </div>
+      <div>
+        <span>03</span>
+        <h3>För svenska samlare</h3>
+        <p>En lokal butik med personlig service och kärlek till detaljerna.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-shop {
+    padding: clamp(5rem, 10vw, 10rem) var(--page-padding);
+    background: var(--color-bg);
+  }
+
+  .home-shop__inner {
+    width: min(100%, var(--page-width));
+    margin-inline: auto;
+  }
+
+  .home-shop__header {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: end;
+    gap: 3rem;
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .home-shop__header h2 {
+    max-width: 8em;
+    margin: 0;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    letter-spacing: -0.075em;
+    line-height: 0.9;
+  }
+
+  .home-shop__header > div:last-child {
+    justify-self: end;
+    max-width: 31rem;
+  }
+
+  .home-shop__header > div:last-child p {
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .text-link span {
+    color: var(--color-primary);
+    transition: transform 180ms ease;
+  }
+
+  .text-link:hover span {
+    transform: translateX(4px);
+  }
+
+  .home-shop__grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 1.25rem;
+  }
+
+  .feature-card {
+    position: relative;
+    display: grid;
+    min-height: clamp(34rem, 60vw, 48rem);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    place-items: center;
+    color: #fff;
+    text-decoration: none;
+    isolation: isolate;
+    transition:
+      border-color 280ms ease,
+      box-shadow 280ms ease;
+  }
+
+  .feature-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 75%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--feature-glow);
+    transition:
+      transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 280ms ease;
+  }
+
+  .feature-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(
+      circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(255, 255, 255, 0.14),
+      transparent 32%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+  }
+
+  .feature-card--fire {
+    --feature-glow: radial-gradient(circle, rgba(236, 103, 28, 0.56), transparent 68%);
+    background: #24120b;
+  }
+
+  .feature-card--psychic {
+    --feature-glow: radial-gradient(circle, rgba(159, 92, 216, 0.55), transparent 68%);
+    background: #190e22;
+  }
+
+  .feature-card:hover::before {
+    transform: scale(1.15);
+  }
+
+  .feature-card:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.24);
+  }
+
+  .feature-card:hover::after {
+    opacity: 1;
+  }
+
+  .feature-card img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: min(76%, 31rem);
+    height: 72%;
+    object-fit: contain;
+    filter: drop-shadow(0 32px 35px rgba(0, 0, 0, 0.42));
+    transform: translate(
+      calc(-50% + var(--pointer-x, 0px)),
+      calc(-50% + var(--pointer-y, 0px))
+    );
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .feature-card:hover img {
+    transform: translate(
+      calc(-50% + var(--pointer-x, 0px)),
+      calc(-50% + var(--pointer-y, 0px) - 10px)
+    ) scale(1.04);
+  }
+
+  .feature-card--fire img {
+    width: 112%;
+    height: 82%;
+  }
+
+  .feature-card__number {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    color: rgba(255, 255, 255, 0.48);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    transition:
+      color 220ms ease,
+      transform 220ms ease;
+  }
+
+  .feature-card__content {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    z-index: 2;
+  }
+
+  .feature-card__content p {
+    grid-column: 1 / -1;
+    margin-bottom: 0.3rem;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .feature-card__content h3 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 4rem);
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .feature-card__content > span {
+    font-size: 0.8rem;
+    font-weight: 700;
+    transition: transform 220ms ease;
+  }
+
+  .feature-card:hover .feature-card__number {
+    color: var(--color-primary);
+    transform: translateY(-3px);
+  }
+
+  .feature-card:hover .feature-card__content > span {
+    transform: translate(3px, -3px);
+  }
+
+  .home-values {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: clamp(5rem, 9vw, 8rem);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .home-values > div {
+    padding: 2rem clamp(1rem, 3vw, 2.5rem) 0;
+    border-right: 1px solid var(--color-border);
+    transition:
+      background-color 220ms ease,
+      padding-left 220ms ease;
+  }
+
+  .home-values > div:first-child {
+    padding-left: 0;
+  }
+
+  .home-values > div:last-child {
+    border-right: 0;
+  }
+
+  .home-values > div:hover {
+    background: rgba(255, 255, 255, 0.018);
+    padding-left: clamp(1.25rem, 3vw, 2.75rem);
+  }
+
+  .home-values span {
+    color: var(--color-primary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+
+  .home-values h3 {
+    margin: 1.4rem 0 0.7rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
+  }
+
+  .home-values p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 800px) {
+    .home-shop__header,
+    .home-shop__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .home-shop__header > div:last-child {
+      justify-self: start;
+    }
+
+    .feature-card {
+      min-height: 36rem;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .home-values {
+      grid-template-columns: 1fr;
+    }
+
+    .home-values > div,
+    .home-values > div:first-child {
+      padding: 1.6rem 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .feature-card__content {
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feature-card img,
+    .feature-card:hover img {
+      transform: translate(-50%, -50%);
+    }
+  }
+</style>

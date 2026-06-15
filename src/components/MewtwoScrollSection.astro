@@ -1,0 +1,674 @@
+---
+const frameCount = 145;
+const framePath = "/pokemon/mewtwogreenscreen-transparent";
+const upscaledFramePath = "/pokemon/mewtwogreenscreen-upscaled";
+const firstFrame = `${framePath}/ezgif-frame-001.webp`;
+---
+
+<section
+  class="mewtwo-sequence"
+  data-mewtwo-sequence
+  data-frame-count={frameCount}
+  data-frame-path={framePath}
+  data-upscaled-frame-path={upscaledFramePath}
+  aria-label="Scrollstyrd animation med Mewtwo"
+>
+  <div class="mewtwo-sequence__sticky">
+    <div class="mewtwo-sequence__intro">
+      <p class="mewtwo-sequence__eyebrow">Mewtwo / Psykisk typ</p>
+      <h2>Kraft behöver<br />inget tillstånd.</h2>
+      <p class="mewtwo-sequence__lead">
+        Skapad bortom alla gränser förvandlar Mewtwo tanke till kraft.
+        Fortsätt nedåt och se fullständig kontroll ta form.
+      </p>
+      <a class="mewtwo-sequence__cta" href="/products">
+        Upptäck psykisk kraft <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <canvas
+      class="mewtwo-sequence__canvas"
+      width="1280"
+      height="720"
+      role="img"
+      aria-label="Mewtwo samlar psykisk energi när sidan rullas"
+    >
+      <img src={firstFrame} alt="Mewtwo står i full koncentration" />
+    </canvas>
+
+    <div class="mewtwo-sequence__stories" aria-live="polite">
+      <article class="mewtwo-sequence__story is-active" data-mewtwo-story>
+        <p class="mewtwo-sequence__story-index">01 / 03</p>
+        <h3>Skapad bortom gränser.</h3>
+        <p>
+          Född ur en omöjlig ambition börjar Mewtwo i tystnad. Kraften finns
+          redan där och väntar på riktning.
+        </p>
+      </article>
+      <article
+        class="mewtwo-sequence__story"
+        data-mewtwo-story
+        aria-hidden="true"
+      >
+        <p class="mewtwo-sequence__story-index">02 / 03</p>
+        <h3>Tanken styr materien.</h3>
+        <p>
+          Varje rörelse är avsiktlig. Psykisk energi samlas kring en vilja
+          stark nog att förändra hela striden.
+        </p>
+      </article>
+      <article
+        class="mewtwo-sequence__story"
+        data-mewtwo-story
+        aria-hidden="true"
+      >
+        <p class="mewtwo-sequence__story-index">03 / 03</p>
+        <h3>Absolut kontroll.</h3>
+        <p>
+          Den sista positionen säger allt: inga onödiga rörelser, ingen tvekan
+          och ingen motståndare utom räckhåll.
+        </p>
+      </article>
+    </div>
+
+    <div class="mewtwo-sequence__name" aria-hidden="true">MEWTWO</div>
+
+    <div class="mewtwo-sequence__scroll-cue" aria-hidden="true">
+      <span>Rulla för att fokusera</span>
+      <span class="mewtwo-sequence__progress">
+        <span data-mewtwo-progress></span>
+      </span>
+    </div>
+
+    <div class="mewtwo-sequence__loader" data-mewtwo-loader aria-live="polite">
+      <span data-mewtwo-loader-text>Förbereder animationen 0%</span>
+      <span class="mewtwo-sequence__loader-track" aria-hidden="true">
+        <span data-mewtwo-loader-progress></span>
+      </span>
+    </div>
+
+    <p class="mewtwo-sequence__error" data-mewtwo-error hidden>
+      Mewtwo-animationen kunde inte laddas.
+    </p>
+  </div>
+</section>
+
+<script>
+  const clampMewtwo = (value: number, minimum: number, maximum: number) =>
+    Math.min(Math.max(value, minimum), maximum);
+
+  document
+    .querySelectorAll<HTMLElement>("[data-mewtwo-sequence]")
+    .forEach((section) => {
+      const canvas =
+        section.querySelector<HTMLCanvasElement>(".mewtwo-sequence__canvas");
+      const context = canvas?.getContext("2d");
+      const loader =
+        section.querySelector<HTMLElement>("[data-mewtwo-loader]");
+      const loaderText = section.querySelector<HTMLElement>(
+        "[data-mewtwo-loader-text]",
+      );
+      const loaderProgress = section.querySelector<HTMLElement>(
+        "[data-mewtwo-loader-progress]",
+      );
+      const scrollProgress = section.querySelector<HTMLElement>(
+        "[data-mewtwo-progress]",
+      );
+      const errorMessage =
+        section.querySelector<HTMLElement>("[data-mewtwo-error]");
+      const stories = Array.from(
+        section.querySelectorAll<HTMLElement>("[data-mewtwo-story]"),
+      );
+      const frameCount = Number(section.dataset.frameCount);
+      const standardFramePath = section.dataset.framePath;
+      const upscaledFramePath = section.dataset.upscaledFramePath;
+      const framePath =
+        window.matchMedia("(min-width: 901px)").matches && upscaledFramePath
+          ? upscaledFramePath
+          : standardFramePath;
+
+      if (!canvas || !context || !frameCount || !framePath) return;
+
+      const frames: Array<HTMLImageElement | undefined> = new Array(frameCount);
+      let loadedFrames = 0;
+      let failedFrames = 0;
+      let requestedFrame = 0;
+      let drawnFrame = -1;
+      let activeStory = 0;
+      let ticking = false;
+      let remainingFramesRequested = false;
+
+      const getFrameUrl = (index: number) =>
+        `${framePath}/ezgif-frame-${String(index + 1).padStart(3, "0")}.webp`;
+
+      const resizeCanvas = () => {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, canvas.clientWidth);
+        const height = Math.max(1, canvas.clientHeight);
+        const nextWidth = Math.round(width * pixelRatio);
+        const nextHeight = Math.round(height * pixelRatio);
+
+        if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+          canvas.width = nextWidth;
+          canvas.height = nextHeight;
+          drawnFrame = -1;
+        }
+      };
+
+      const drawFrame = (index: number) => {
+        const image = frames[index];
+        if (!image?.complete || image.naturalWidth === 0) return false;
+
+        const canvasRatio = canvas.width / canvas.height;
+        const imageRatio = image.naturalWidth / image.naturalHeight;
+        const mobile = canvas.clientWidth < 760;
+        const zoom = mobile ? 1.38 : 1.1;
+        let drawWidth = canvas.width;
+        let drawHeight = canvas.height;
+
+        if (imageRatio > canvasRatio) {
+          drawHeight = drawWidth / imageRatio;
+        } else {
+          drawWidth = drawHeight * imageRatio;
+        }
+
+        drawWidth *= zoom;
+        drawHeight *= zoom;
+
+        const offsetX = (canvas.width - drawWidth) / 2;
+        const offsetY =
+          (canvas.height - drawHeight) / 2 +
+          (mobile ? canvas.height * 0.08 : canvas.height * 0.045);
+
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+        drawnFrame = index;
+        return true;
+      };
+
+      const drawClosestLoadedFrame = (targetIndex: number) => {
+        if (drawFrame(targetIndex)) return;
+
+        for (let distance = 1; distance < frameCount; distance += 1) {
+          const previous = targetIndex - distance;
+          const next = targetIndex + distance;
+
+          if (previous >= 0 && drawFrame(previous)) return;
+          if (next < frameCount && drawFrame(next)) return;
+        }
+      };
+
+      const setActiveStory = (nextStory: number) => {
+        if (nextStory === activeStory) return;
+        activeStory = nextStory;
+
+        stories.forEach((story, index) => {
+          const active = index === nextStory;
+          story.classList.toggle("is-active", active);
+          story.setAttribute("aria-hidden", String(!active));
+        });
+      };
+
+      const updateFromScroll = () => {
+        resizeCanvas();
+
+        const rect = section.getBoundingClientRect();
+        const scrollDistance = Math.max(
+          1,
+          section.offsetHeight - window.innerHeight,
+        );
+        const progress = clampMewtwo(-rect.top / scrollDistance, 0, 1);
+        const nextFrame = Math.round(progress * (frameCount - 1));
+        const nextStory = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
+
+        requestedFrame = nextFrame;
+        if (nextFrame !== drawnFrame) drawClosestLoadedFrame(nextFrame);
+        setActiveStory(nextStory);
+        if (scrollProgress) {
+          scrollProgress.style.transform = `scaleX(${progress})`;
+        }
+
+        ticking = false;
+      };
+
+      const requestScrollUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateFromScroll);
+      };
+
+      const updateLoadingStatus = () => {
+        const completed = loadedFrames + failedFrames;
+        const percent = Math.round((completed / frameCount) * 100);
+
+        if (loaderText) {
+          loaderText.textContent = `Förbereder animationen ${percent}%`;
+        }
+        if (loaderProgress) loaderProgress.style.width = `${percent}%`;
+
+        if (completed === frameCount) {
+          loader?.setAttribute("hidden", "");
+          if (failedFrames === frameCount) {
+            errorMessage?.removeAttribute("hidden");
+          }
+        }
+      };
+
+      const loadFrame = (index: number) => {
+        const image = new Image();
+        image.decoding = "async";
+
+        image.addEventListener(
+          "load",
+          () => {
+            frames[index] = image;
+            loadedFrames += 1;
+            updateLoadingStatus();
+
+            if (index === requestedFrame || drawnFrame === -1) {
+              requestScrollUpdate();
+            }
+          },
+          { once: true },
+        );
+
+        image.addEventListener(
+          "error",
+          () => {
+            failedFrames += 1;
+            updateLoadingStatus();
+          },
+          { once: true },
+        );
+
+        image.src = getFrameUrl(index);
+      };
+
+      resizeCanvas();
+      loadFrame(0);
+
+      const loadRemainingFrames = () => {
+        if (remainingFramesRequested) return;
+        remainingFramesRequested = true;
+        for (let index = 1; index < frameCount; index += 1) loadFrame(index);
+      };
+
+      if ("IntersectionObserver" in window) {
+        const preloadObserver = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            loadRemainingFrames();
+            preloadObserver.disconnect();
+          },
+          { rootMargin: "400% 0px" },
+        );
+
+        preloadObserver.observe(section);
+      } else {
+        loadRemainingFrames();
+      }
+
+      window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+      window.addEventListener("resize", requestScrollUpdate);
+      requestScrollUpdate();
+    });
+</script>
+
+<style>
+  .mewtwo-sequence {
+    --mewtwo-bg: #3b1f52;
+    position: relative;
+    height: 720vh;
+    min-height: 900px;
+    background: var(--mewtwo-bg);
+  }
+
+  .mewtwo-sequence__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 620px;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 50% 44%,
+        rgba(205, 164, 255, 0.13),
+        transparent 33%
+      ),
+      var(--mewtwo-bg);
+    isolation: isolate;
+  }
+
+  .mewtwo-sequence__sticky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(23, 8, 34, 0.22),
+      transparent 30%,
+      transparent 70%,
+      rgba(23, 8, 34, 0.2)
+    );
+    pointer-events: none;
+  }
+
+  .mewtwo-sequence__intro {
+    position: absolute;
+    top: clamp(6.5rem, 12vh, 9rem);
+    left: clamp(1.5rem, 6vw, 6rem);
+    z-index: 3;
+    width: min(35rem, calc(100% - 3rem));
+  }
+
+  .mewtwo-sequence__eyebrow,
+  .mewtwo-sequence__story-index {
+    margin: 0 0 0.85rem;
+    color: rgba(235, 215, 255, 0.7);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .mewtwo-sequence__intro h2 {
+    max-width: 9em;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(2.9rem, 5.5vw, 5.8rem);
+    letter-spacing: -0.065em;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  .mewtwo-sequence__lead {
+    max-width: 31rem;
+    margin: 1.25rem 0 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+    line-height: 1.65;
+  }
+
+  .mewtwo-sequence__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1.6rem;
+    padding: 0.9rem 1.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.83rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .mewtwo-sequence__cta:hover {
+    color: #321744;
+    background: #fff;
+    transform: translateY(-2px);
+  }
+
+  .mewtwo-sequence__cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  .mewtwo-sequence__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .mewtwo-sequence__stories {
+    position: absolute;
+    right: clamp(1.5rem, 6vw, 6rem);
+    bottom: clamp(2rem, 7vh, 5rem);
+    z-index: 3;
+    width: min(23rem, calc(100% - 3rem));
+    min-height: 10rem;
+  }
+
+  .mewtwo-sequence__story {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 320ms ease,
+      transform 320ms ease;
+    pointer-events: none;
+  }
+
+  .mewtwo-sequence__story.is-active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .mewtwo-sequence__story h3 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.5rem, 2.5vw, 2.35rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .mewtwo-sequence__story > p:last-child {
+    margin: 1rem 0 0;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .mewtwo-sequence__name {
+    position: absolute;
+    left: 50%;
+    bottom: -0.16em;
+    z-index: 1;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.055);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(7rem, 18vw, 18rem);
+    font-weight: 700;
+    letter-spacing: -0.08em;
+    line-height: 0.8;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .mewtwo-sequence__scroll-cue {
+    position: absolute;
+    left: clamp(1.5rem, 6vw, 6rem);
+    bottom: clamp(2rem, 5vh, 3.5rem);
+    z-index: 3;
+    display: grid;
+    gap: 0.65rem;
+    width: min(13rem, calc(100% - 3rem));
+    color: rgba(235, 215, 255, 0.68);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .mewtwo-sequence__progress,
+  .mewtwo-sequence__loader-track {
+    height: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .mewtwo-sequence__progress > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .mewtwo-sequence__loader,
+  .mewtwo-sequence__error {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 5;
+    width: min(18rem, calc(100% - 3rem));
+    margin: 0;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .mewtwo-sequence__loader[hidden],
+  .mewtwo-sequence__error[hidden] {
+    display: none;
+  }
+
+  .mewtwo-sequence__loader-track {
+    display: block;
+    margin-top: 0.65rem;
+  }
+
+  .mewtwo-sequence__loader-track > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #fff;
+    transition: width 160ms ease-out;
+  }
+
+  @media (max-width: 900px) {
+    .mewtwo-sequence {
+      height: 540vh;
+    }
+
+    .mewtwo-sequence__intro {
+      top: 6.25rem;
+      left: 1.25rem;
+      width: calc(100% - 2.5rem);
+      text-align: center;
+    }
+
+    .mewtwo-sequence__intro h2 {
+      max-width: 8.5em;
+      margin-inline: auto;
+      font-size: clamp(2.65rem, 11vw, 4.5rem);
+    }
+
+    .mewtwo-sequence__lead {
+      max-width: 28rem;
+      margin-inline: auto;
+    }
+
+    .mewtwo-sequence__stories {
+      right: 1.25rem;
+      bottom: 4.7rem;
+      left: 1.25rem;
+      width: auto;
+      min-height: 8.5rem;
+      text-align: center;
+    }
+
+    .mewtwo-sequence__story > p:last-child {
+      max-width: 30rem;
+      margin-inline: auto;
+    }
+
+    .mewtwo-sequence__scroll-cue {
+      right: 1.25rem;
+      bottom: 1.5rem;
+      left: 1.25rem;
+      width: auto;
+      text-align: center;
+    }
+
+    .mewtwo-sequence__sticky:has(.mewtwo-sequence__loader:not([hidden]))
+      .mewtwo-sequence__scroll-cue {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .mewtwo-sequence__lead {
+      display: none;
+    }
+
+    .mewtwo-sequence__cta {
+      margin-top: 1.1rem;
+    }
+
+    .mewtwo-sequence__stories {
+      min-height: 7.8rem;
+    }
+
+    .mewtwo-sequence__story > p:last-child {
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media (max-height: 700px) {
+    .mewtwo-sequence__sticky {
+      height: 100dvh;
+      min-height: 0;
+    }
+
+    .mewtwo-sequence__intro {
+      top: max(5.25rem, calc(env(safe-area-inset-top) + 4.75rem));
+    }
+
+    .mewtwo-sequence__intro h2 {
+      font-size: clamp(2.15rem, 10vw, 3.2rem);
+    }
+
+    .mewtwo-sequence__cta {
+      min-height: 44px;
+      margin-top: 0.8rem;
+      padding-block: 0.65rem;
+    }
+
+    .mewtwo-sequence__stories {
+      bottom: 3.1rem;
+      min-height: 6.8rem;
+    }
+
+    .mewtwo-sequence__story > p:last-child {
+      margin-top: 0.65rem;
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+
+    .mewtwo-sequence__scroll-cue {
+      bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+
+    .mewtwo-sequence__loader,
+    .mewtwo-sequence__error {
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mewtwo-sequence {
+      height: 100vh;
+    }
+
+    .mewtwo-sequence__story {
+      transition: none;
+    }
+  }
+</style>

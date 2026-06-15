@@ -1,0 +1,92 @@
+---
+interface Props {
+  text?: string;
+  theme?: 'light' | 'dark';
+}
+const { text = "Image Placeholder", theme = 'light' } = Astro.props;
+---
+<div class={`image-placeholder theme-${theme}`}>
+  <div class="placeholder-content">
+    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect>
+      <circle cx="8.5" cy="8.5" r="2"></circle>
+      <polyline points="21 15 16 10 5 21"></polyline>
+    </svg>
+    <span class="placeholder-text">{text}</span>
+  </div>
+</div>
+
+<style>
+  .image-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .image-placeholder:hover {
+    transform: translateY(-4px);
+  }
+
+  .placeholder-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .placeholder-text {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* Themes */
+  .theme-light {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+    border: 3px dashed rgba(255, 255, 255, 0.5);
+    color: #ffffff;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  }
+  
+  .theme-light:hover {
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    border-color: rgba(255, 255, 255, 0.8);
+  }
+
+  .theme-light::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .theme-dark {
+    background: linear-gradient(135deg, rgba(214, 107, 44, 0.05), rgba(214, 107, 44, 0.1));
+    border: 3px dashed rgba(214, 107, 44, 0.3);
+    color: #D66B2C;
+  }
+
+  .theme-dark:hover {
+    border-color: rgba(214, 107, 44, 0.5);
+  }
+
+  .theme-dark::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(214, 107, 44, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+  }
+</style>
